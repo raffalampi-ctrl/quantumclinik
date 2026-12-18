@@ -1,0 +1,25 @@
+{
+    "name": "QuantumClinik — Gestionale Odontoiatrico",
+    "short_name": "QuantumClinik",
+    "description": "Gestionale SaaS per studi odontoiatrici con Assistente Vocale AI, Agenda Live e App Dottore.",
+    "start_url": "/doctor",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "portrait-primary",
+    "background_color": "#0f172a",
+    "theme_color": "#0d9488",
+    "lang": "it",
+    "icons": [
+        {
+            "src": "/favicon.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "/apple-touch-icon.png",
+            "sizes": "180x180",
+            "type": "image/png"
+        }
+    ]
+}
