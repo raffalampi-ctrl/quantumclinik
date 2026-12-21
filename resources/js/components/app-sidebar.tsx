@@ -4,6 +4,7 @@ import {
     CalendarDays,
     CreditCard,
     Crown,
+    FileSpreadsheet,
     FolderHeart,
     Landmark,
     LayoutGrid,
@@ -101,6 +102,10 @@ export function AppSidebar() {
                       title: 'Novità & Partner',
                       href: '/novita',
                       icon: Megaphone,
+                      badge:
+                          (tenancy.partnerNewsCount ?? 0) > 0
+                              ? tenancy.partnerNewsCount
+                              : undefined,
                   },
               ]
             : []),
@@ -110,6 +115,11 @@ export function AppSidebar() {
                       title: 'Riconciliazione & Banca',
                       href: '/reconciliation',
                       icon: Landmark,
+                  },
+                  {
+                      title: 'Fatture & Bilancio',
+                      href: '/fatturaquantum',
+                      icon: FileSpreadsheet,
                   },
               ]
             : []),
@@ -143,7 +153,11 @@ export function AppSidebar() {
     ];
 
     return (
-        <Sidebar collapsible="icon" variant="inset">
+        <Sidebar
+            collapsible="icon"
+            variant="floating"
+            className="[&_[data-sidebar=sidebar]]:rounded-2xl [&_[data-sidebar=sidebar]]:border-border/80 [&_[data-sidebar=sidebar]]:bg-sidebar [&_[data-sidebar=sidebar]]:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_20px_48px_-20px_rgba(0,0,0,0.55)] [&_[data-sidebar=sidebar]]:backdrop-blur-2xl"
+        >
             <SidebarHeader>
                 <SidebarMenu>
                     <SidebarMenuItem>

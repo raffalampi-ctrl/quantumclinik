@@ -15,6 +15,7 @@ void createInertiaApp({
         switch (true) {
             case name === 'welcome':
             case name === 'partner-hub/submit':
+            case name === 'tenancy/app-install':
             case name.startsWith('patient/'):
                 return null;
             case name.startsWith('auth/'):

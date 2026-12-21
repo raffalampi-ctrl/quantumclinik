@@ -38,4 +38,5 @@ export type TenancySharedProps = {
     currentClinic: ClinicSummary | null;
     currentMembership: ClinicMembershipInfo | null;
     clinics: ClinicSwitcherItem[];
+    partnerNewsCount?: number;
 };

@@ -9,13 +9,19 @@ import {
     Download,
     FileCheck2,
     FileText,
+    IdCard,
     Plus,
     Send,
     ShieldAlert,
+    Trash2,
 } from 'lucide-react';
 import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import {
+    ClinicalVisualStudio,
+    type ClinicalMediaRecord,
+} from '@/components/clinical-visual-studio';
 import type { OdontogramEntryItem } from '@/components/odontogram/odontogram-chart';
 import { OdontogramChart } from '@/components/odontogram/odontogram-chart';
 import { Badge } from '@/components/ui/badge';
@@ -27,6 +33,14 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { dashboard } from '@/routes';
@@ -101,6 +115,9 @@ type PatientChartProps = {
     patient: {
         id: number;
         full_name: string;
+        photo_url: string | null;
+        id_document_url: string | null;
+        id_document_is_pdf: boolean;
         birth_date: string | null;
         fiscal_code: string | null;
         phone: string | null;
@@ -122,6 +139,7 @@ type PatientChartProps = {
     treatmentPlans: TreatmentPlanData[];
     payments: PaymentItem[];
     attachments: AttachmentItem[];
+    clinicalMediaItems: ClinicalMediaRecord[];
     services: { id: number; name: string; default_price_cents: number }[];
 };
 
@@ -142,6 +160,7 @@ export default function PatientChart({
     treatmentPlans,
     payments,
     attachments,
+    clinicalMediaItems,
     services,
 }: PatientChartProps) {
     const { tenancy } = usePage().props;
@@ -151,6 +170,39 @@ export default function PatientChart({
 
     const [activeTab, setActiveTab] = useState<TabKey>('odontogram');
     const [showAlertForm, setShowAlertForm] = useState(false);
+    const [mediaModalOpen, setMediaModalOpen] = useState(false);
+
+    const mediaForm = useForm<{
+        photo: File | null;
+        id_document: File | null;
+    }>({
+        photo: null,
+        id_document: null,
+    });
+
+    const submitMedia = (e: FormEvent) => {
+        e.preventDefault();
+        mediaForm.post(`/patients/${patient.id}/media`, {
+            forceFormData: true,
+            preserveScroll: true,
+            onSuccess: () => {
+                mediaForm.reset();
+                toast.success('Foto e documento paziente aggiornati');
+            },
+        });
+    };
+
+    const removeMedia = (type: 'photo' | 'id_document') => {
+        router.delete(`/patients/${patient.id}/media/${type}`, {
+            preserveScroll: true,
+            onSuccess: () =>
+                toast.success(
+                    type === 'photo'
+                        ? 'Foto paziente rimossa'
+                        : 'Documento di riconoscimento rimosso',
+                ),
+        });
+    };
 
     const alertForm = useForm({
         severity: 'critical',
@@ -292,29 +344,64 @@ export default function PatientChart({
             <Head title={`Cartella · ${patient.full_name}`} />
             <div className="flex flex-1 flex-col gap-5 p-4 md:p-6">
                 {/* Testata fissa con Alert Critici in rosso */}
-                <div className="rounded-2xl border border-border bg-card p-5 shadow-xs">
+                <div className="quantum-glass-card rounded-2xl border border-border bg-card p-5">
                     <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
-                        <div>
-                            <h1 className="text-2xl font-bold tracking-tight">
-                                {patient.full_name}
-                            </h1>
-                            <div className="mt-1 flex flex-wrap gap-3 text-xs text-muted-foreground">
-                                {patient.birth_date && (
-                                    <span>Nato: {patient.birth_date}</span>
+                        <div className="flex items-start gap-4">
+                            <button
+                                type="button"
+                                onClick={() => setMediaModalOpen(true)}
+                                title="Clicca per gestire foto volto e documento di riconoscimento"
+                                className="group relative shrink-0"
+                            >
+                                {patient.photo_url ? (
+                                    <img
+                                        src={patient.photo_url}
+                                        alt={patient.full_name}
+                                        className="size-16 rounded-2xl border-2 border-teal-500/40 object-cover shadow-md transition group-hover:scale-105"
+                                    />
+                                ) : (
+                                    <div className="flex size-16 flex-col items-center justify-center rounded-2xl border border-dashed border-teal-500/40 bg-teal-500/10 text-teal-700 transition group-hover:bg-teal-500/20 dark:text-teal-300">
+                                        <Camera className="size-5" />
+                                        <span className="mt-0.5 text-[9px] font-semibold">
+                                            + Foto
+                                        </span>
+                                    </div>
                                 )}
-                                {patient.fiscal_code && (
-                                    <span className="font-mono">
-                                        CF: {patient.fiscal_code}
-                                    </span>
-                                )}
-                                {patient.phone && (
-                                    <span>Tel: {patient.phone}</span>
-                                )}
-                                {patient.preferred_doctor_name && (
-                                    <span>
-                                        Ref: {patient.preferred_doctor_name}
-                                    </span>
-                                )}
+                            </button>
+
+                            <div>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <h1 className="text-2xl font-bold tracking-tight">
+                                        {patient.full_name}
+                                    </h1>
+                                    {patient.id_document_url && (
+                                        <Badge
+                                            variant="outline"
+                                            className="gap-1 border-sky-500/40 text-xs text-sky-700 dark:text-sky-300"
+                                        >
+                                            <IdCard className="size-3.5" />
+                                            Documento ID in archivio
+                                        </Badge>
+                                    )}
+                                </div>
+                                <div className="mt-1 flex flex-wrap gap-3 text-xs text-muted-foreground">
+                                    {patient.birth_date && (
+                                        <span>Nato: {patient.birth_date}</span>
+                                    )}
+                                    {patient.fiscal_code && (
+                                        <span className="font-mono">
+                                            CF: {patient.fiscal_code}
+                                        </span>
+                                    )}
+                                    {patient.phone && (
+                                        <span>Tel: {patient.phone}</span>
+                                    )}
+                                    {patient.preferred_doctor_name && (
+                                        <span>
+                                            Ref: {patient.preferred_doctor_name}
+                                        </span>
+                                    )}
+                                </div>
                             </div>
                         </div>
 
@@ -327,6 +414,184 @@ export default function PatientChart({
                                     )}
                                 </span>
                             </div>
+
+                            <Dialog
+                                open={mediaModalOpen}
+                                onOpenChange={setMediaModalOpen}
+                            >
+                                <DialogTrigger asChild>
+                                    <Button size="sm" variant="outline">
+                                        <IdCard className="mr-1.5 size-3.5 text-teal-600" />
+                                        Foto &amp; Documento ID
+                                    </Button>
+                                </DialogTrigger>
+                                <DialogContent className="sm:max-w-lg">
+                                    <DialogHeader>
+                                        <DialogTitle>
+                                            Identificazione Paziente ·{' '}
+                                            {patient.full_name}
+                                        </DialogTitle>
+                                        <DialogDescription className="text-xs">
+                                            La foto volto è mostrata anche
+                                            nell&apos;App Dottore per
+                                            riconoscere subito il paziente; il
+                                            documento è salvato in archivio
+                                            privato con log GDPR.
+                                        </DialogDescription>
+                                    </DialogHeader>
+
+                                    <div className="grid gap-4 sm:grid-cols-2">
+                                        <div className="space-y-2 rounded-xl border border-border p-3">
+                                            <div className="flex items-center justify-between text-xs font-semibold">
+                                                <span className="flex items-center gap-1.5">
+                                                    <Camera className="size-3.5 text-teal-600" />
+                                                    Foto Volto
+                                                </span>
+                                                {patient.photo_url && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            removeMedia('photo')
+                                                        }
+                                                        className="inline-flex items-center gap-0.5 text-[11px] text-rose-600 hover:underline"
+                                                    >
+                                                        <Trash2 className="size-3" />
+                                                        Rimuovi
+                                                    </button>
+                                                )}
+                                            </div>
+                                            {patient.photo_url ? (
+                                                <img
+                                                    src={patient.photo_url}
+                                                    alt={patient.full_name}
+                                                    className="h-36 w-full rounded-lg object-cover"
+                                                />
+                                            ) : (
+                                                <div className="flex h-36 items-center justify-center rounded-lg border border-dashed border-border text-xs text-muted-foreground">
+                                                    Nessuna foto caricata
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <div className="space-y-2 rounded-xl border border-border p-3">
+                                            <div className="flex items-center justify-between text-xs font-semibold">
+                                                <span className="flex items-center gap-1.5">
+                                                    <IdCard className="size-3.5 text-sky-600" />
+                                                    Documento ID
+                                                </span>
+                                                {patient.id_document_url && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            removeMedia(
+                                                                'id_document',
+                                                            )
+                                                        }
+                                                        className="inline-flex items-center gap-0.5 text-[11px] text-rose-600 hover:underline"
+                                                    >
+                                                        <Trash2 className="size-3" />
+                                                        Rimuovi
+                                                    </button>
+                                                )}
+                                            </div>
+                                            {patient.id_document_url ? (
+                                                patient.id_document_is_pdf ? (
+                                                    <a
+                                                        href={
+                                                            patient.id_document_url
+                                                        }
+                                                        target="_blank"
+                                                        rel="noreferrer"
+                                                        className="flex h-36 flex-col items-center justify-center gap-2 rounded-lg border border-border bg-muted/30 text-xs font-medium text-teal-600 hover:underline"
+                                                    >
+                                                        <FileText className="size-7" />
+                                                        Apri Documento PDF
+                                                    </a>
+                                                ) : (
+                                                    <a
+                                                        href={
+                                                            patient.id_document_url
+                                                        }
+                                                        target="_blank"
+                                                        rel="noreferrer"
+                                                    >
+                                                        <img
+                                                            src={
+                                                                patient.id_document_url
+                                                            }
+                                                            alt="Documento di riconoscimento"
+                                                            className="h-36 w-full rounded-lg object-cover"
+                                                        />
+                                                    </a>
+                                                )
+                                            ) : (
+                                                <div className="flex h-36 items-center justify-center rounded-lg border border-dashed border-border text-xs text-muted-foreground">
+                                                    Nessun documento caricato
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    <form
+                                        onSubmit={submitMedia}
+                                        className="space-y-3 border-t border-border pt-3"
+                                    >
+                                        <div className="grid gap-3 sm:grid-cols-2">
+                                            <div className="grid gap-1">
+                                                <Label className="text-xs">
+                                                    Carica / Sostituisci Foto
+                                                </Label>
+                                                <Input
+                                                    type="file"
+                                                    accept="image/png,image/jpeg,image/webp"
+                                                    className="h-9 text-xs"
+                                                    onChange={(e) =>
+                                                        mediaForm.setData(
+                                                            'photo',
+                                                            e.target
+                                                                .files?.[0] ??
+                                                                null,
+                                                        )
+                                                    }
+                                                />
+                                            </div>
+                                            <div className="grid gap-1">
+                                                <Label className="text-xs">
+                                                    Carica / Sostituisci
+                                                    Documento ID
+                                                </Label>
+                                                <Input
+                                                    type="file"
+                                                    accept="image/png,image/jpeg,image/webp,application/pdf"
+                                                    className="h-9 text-xs"
+                                                    onChange={(e) =>
+                                                        mediaForm.setData(
+                                                            'id_document',
+                                                            e.target
+                                                                .files?.[0] ??
+                                                                null,
+                                                        )
+                                                    }
+                                                />
+                                            </div>
+                                        </div>
+                                        <Button
+                                            type="submit"
+                                            disabled={
+                                                mediaForm.processing ||
+                                                (mediaForm.data.photo ===
+                                                    null &&
+                                                    mediaForm.data
+                                                        .id_document === null)
+                                            }
+                                            className="w-full bg-teal-600 text-white hover:bg-teal-700"
+                                        >
+                                            Salva Foto / Documento
+                                        </Button>
+                                    </form>
+                                </DialogContent>
+                            </Dialog>
+
                             <Button
                                 size="sm"
                                 variant="outline"
@@ -1006,139 +1271,154 @@ export default function PatientChart({
                     </Card>
                 )}
 
-                {/* TAB 5: RX & Foto (PWA camera capture GDPR-safe) */}
+                {/* TAB 5: RX & Foto (Slider Prima/Dopo + Annotazione Radiografie + Allegati) */}
                 {activeTab === 'attachments' && (
-                    <div className="grid gap-5 lg:grid-cols-[360px_1fr]">
-                        {canEdit && (
+                    <div className="space-y-6">
+                        <ClinicalVisualStudio
+                            patientId={patient.id}
+                            mediaItems={clinicalMediaItems}
+                        />
+                        <div className="grid gap-5 lg:grid-cols-[360px_1fr]">
+                            {canEdit && (
+                                <Card>
+                                    <CardHeader>
+                                        <CardTitle className="text-base">
+                                            Carica RX o Foto Intraorale
+                                        </CardTitle>
+                                        <CardDescription className="text-xs">
+                                            Su mobile apre la fotocamera con
+                                            upload diretto cifrato (nessun
+                                            salvataggio in galleria).
+                                        </CardDescription>
+                                    </CardHeader>
+                                    <CardContent>
+                                        <form
+                                            onSubmit={submitAttachment}
+                                            className="space-y-3"
+                                        >
+                                            <select
+                                                className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm"
+                                                value={
+                                                    attachmentForm.data.category
+                                                }
+                                                onChange={(e) =>
+                                                    attachmentForm.setData(
+                                                        'category',
+                                                        e.target.value,
+                                                    )
+                                                }
+                                            >
+                                                <option value="intraoral_photo">
+                                                    Foto Intraorale
+                                                </option>
+                                                <option value="rx">
+                                                    Radiografia / OPT
+                                                </option>
+                                                <option value="consent_pdf">
+                                                    Consenso PDF
+                                                </option>
+                                                <option value="other">
+                                                    Altro
+                                                </option>
+                                            </select>
+                                            <Input
+                                                placeholder="Titolo allegato *"
+                                                value={
+                                                    attachmentForm.data.title
+                                                }
+                                                onChange={(e) =>
+                                                    attachmentForm.setData(
+                                                        'title',
+                                                        e.target.value,
+                                                    )
+                                                }
+                                                required
+                                            />
+                                            <Input
+                                                type="file"
+                                                accept="image/*,application/pdf"
+                                                capture="environment"
+                                                onChange={(e) =>
+                                                    attachmentForm.setData(
+                                                        'file',
+                                                        e.target.files?.[0] ??
+                                                            null,
+                                                    )
+                                                }
+                                                required
+                                            />
+                                            <Button
+                                                type="submit"
+                                                disabled={
+                                                    attachmentForm.processing
+                                                }
+                                                className="w-full bg-teal-600 text-white hover:bg-teal-700"
+                                            >
+                                                <Camera className="mr-1.5 size-4" />
+                                                Carica in Storage Protetto
+                                            </Button>
+                                        </form>
+                                    </CardContent>
+                                </Card>
+                            )}
+
                             <Card>
                                 <CardHeader>
                                     <CardTitle className="text-base">
-                                        Carica RX o Foto Intraorale
+                                        Archivio Allegati ({attachments.length})
                                     </CardTitle>
                                     <CardDescription className="text-xs">
-                                        Su mobile apre la fotocamera con upload
-                                        diretto cifrato (nessun salvataggio in
-                                        galleria).
+                                        Link firmati con scadenza automatica 15
+                                        minuti e audit di ogni download.
                                     </CardDescription>
                                 </CardHeader>
-                                <CardContent>
-                                    <form
-                                        onSubmit={submitAttachment}
-                                        className="space-y-3"
-                                    >
-                                        <select
-                                            className="h-9 w-full rounded-md border border-input bg-background px-2.5 text-sm"
-                                            value={attachmentForm.data.category}
-                                            onChange={(e) =>
-                                                attachmentForm.setData(
-                                                    'category',
-                                                    e.target.value,
-                                                )
-                                            }
-                                        >
-                                            <option value="intraoral_photo">
-                                                Foto Intraorale
-                                            </option>
-                                            <option value="rx">
-                                                Radiografia / OPT
-                                            </option>
-                                            <option value="consent_pdf">
-                                                Consenso PDF
-                                            </option>
-                                            <option value="other">Altro</option>
-                                        </select>
-                                        <Input
-                                            placeholder="Titolo allegato *"
-                                            value={attachmentForm.data.title}
-                                            onChange={(e) =>
-                                                attachmentForm.setData(
-                                                    'title',
-                                                    e.target.value,
-                                                )
-                                            }
-                                            required
-                                        />
-                                        <Input
-                                            type="file"
-                                            accept="image/*,application/pdf"
-                                            capture="environment"
-                                            onChange={(e) =>
-                                                attachmentForm.setData(
-                                                    'file',
-                                                    e.target.files?.[0] ?? null,
-                                                )
-                                            }
-                                            required
-                                        />
-                                        <Button
-                                            type="submit"
-                                            disabled={attachmentForm.processing}
-                                            className="w-full bg-teal-600 text-white hover:bg-teal-700"
-                                        >
-                                            <Camera className="mr-1.5 size-4" />
-                                            Carica in Storage Protetto
-                                        </Button>
-                                    </form>
+                                <CardContent className="divide-y divide-border">
+                                    {attachments.length === 0 ? (
+                                        <p className="text-sm text-muted-foreground">
+                                            Nessun allegato caricato.
+                                        </p>
+                                    ) : (
+                                        attachments.map((att) => (
+                                            <div
+                                                key={att.id}
+                                                className="flex items-center justify-between gap-3 py-3 text-sm first:pt-0 last:pb-0"
+                                            >
+                                                <div>
+                                                    <p className="font-medium">
+                                                        {att.title}
+                                                    </p>
+                                                    <p className="text-xs text-muted-foreground">
+                                                        {att.category} ·{' '}
+                                                        {Math.max(
+                                                            1,
+                                                            Math.round(
+                                                                att.size_bytes /
+                                                                    1024,
+                                                            ),
+                                                        )}{' '}
+                                                        KB · {att.uploader_name}
+                                                    </p>
+                                                </div>
+                                                <Button
+                                                    asChild
+                                                    size="sm"
+                                                    variant="outline"
+                                                >
+                                                    <a
+                                                        href={att.download_url}
+                                                        target="_blank"
+                                                        rel="noreferrer"
+                                                    >
+                                                        <Download className="mr-1.5 size-3.5" />
+                                                        Apri
+                                                    </a>
+                                                </Button>
+                                            </div>
+                                        ))
+                                    )}
                                 </CardContent>
                             </Card>
-                        )}
-
-                        <Card>
-                            <CardHeader>
-                                <CardTitle className="text-base">
-                                    Archivio Allegati ({attachments.length})
-                                </CardTitle>
-                                <CardDescription className="text-xs">
-                                    Link firmati con scadenza automatica 15
-                                    minuti e audit di ogni download.
-                                </CardDescription>
-                            </CardHeader>
-                            <CardContent className="divide-y divide-border">
-                                {attachments.length === 0 ? (
-                                    <p className="text-sm text-muted-foreground">
-                                        Nessun allegato caricato.
-                                    </p>
-                                ) : (
-                                    attachments.map((att) => (
-                                        <div
-                                            key={att.id}
-                                            className="flex items-center justify-between gap-3 py-3 text-sm first:pt-0 last:pb-0"
-                                        >
-                                            <div>
-                                                <p className="font-medium">
-                                                    {att.title}
-                                                </p>
-                                                <p className="text-xs text-muted-foreground">
-                                                    {att.category} ·{' '}
-                                                    {Math.max(
-                                                        1,
-                                                        Math.round(
-                                                            att.size_bytes /
-                                                                1024,
-                                                        ),
-                                                    )}{' '}
-                                                    KB · {att.uploader_name}
-                                                </p>
-                                            </div>
-                                            <Button
-                                                asChild
-                                                size="sm"
-                                                variant="outline"
-                                            >
-                                                <a
-                                                    href={att.download_url}
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                >
-                                                    <Download className="mr-1.5 size-3.5" />
-                                                    Apri
-                                                </a>
-                                            </Button>
-                                        </div>
-                                    ))
-                                )}
-                            </CardContent>
-                        </Card>
+                        </div>
                     </div>
                 )}
             </div>

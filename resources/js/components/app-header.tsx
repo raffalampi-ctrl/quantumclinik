@@ -1,8 +1,31 @@
-import { Link, usePage } from '@inertiajs/react';
-import { BookOpen, Folder, LayoutGrid, Menu, Search } from 'lucide-react';
-import AppLogo from '@/components/app-logo';
+import { Link, router, usePage } from '@inertiajs/react';
+import {
+    ArrowLeft,
+    Bot,
+    CalendarDays,
+    ClipboardCheck,
+    CreditCard,
+    Crown,
+    FileSignature,
+    FileSpreadsheet,
+    FlaskConical,
+    FolderHeart,
+    Landmark,
+    LayoutGrid,
+    Megaphone,
+    Menu,
+    Moon,
+    Package,
+    RefreshCw,
+    ShieldCheck,
+    SlidersHorizontal,
+    Stethoscope,
+    Sun,
+    TrendingUp,
+} from 'lucide-react';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { ClinicSwitcher } from '@/components/clinic-switcher';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -10,12 +33,6 @@ import {
     DropdownMenuContent,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-    NavigationMenu,
-    NavigationMenuItem,
-    NavigationMenuList,
-    navigationMenuTriggerStyle,
-} from '@/components/ui/navigation-menu';
 import {
     Sheet,
     SheetContent,
@@ -29,6 +46,7 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { UserMenuContent } from '@/components/user-menu-content';
+import { useAppearance } from '@/hooks/use-appearance';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useInitials } from '@/hooks/use-initials';
 import { cn, toUrl } from '@/lib/utils';
@@ -39,208 +57,446 @@ type Props = {
     breadcrumbs?: BreadcrumbItem[];
 };
 
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-];
-
-const rightNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: Folder,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
-    },
-];
-
-const activeItemStyles =
-    'text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100';
-
 export function AppHeader({ breadcrumbs = [] }: Props) {
     const page = usePage();
-    const { auth } = page.props;
+    const { auth, tenancy } = page.props;
     const getInitials = useInitials();
-    const { isCurrentUrl, whenCurrentUrl } = useCurrentUrl();
+    const { isCurrentUrl } = useCurrentUrl();
+    const { resolvedAppearance, updateAppearance } = useAppearance();
+
+    const permissions = tenancy.currentMembership?.permissions ?? {};
+    const modules = tenancy.currentClinic?.enabled_modules ?? {};
+    const hasModule = (key: string) => modules[key] !== false;
+
+    // 1. Primary navigation inside the signature dark floating pill capsule
+    const primaryNavItems: NavItem[] = [
+        {
+            title: 'Dashboard',
+            href: dashboard(),
+            icon: LayoutGrid,
+        },
+        ...(hasModule('agenda')
+            ? [
+                  {
+                      title: 'Agenda',
+                      href: '/agenda',
+                      icon: CalendarDays,
+                  },
+              ]
+            : []),
+        ...(hasModule('patients')
+            ? [
+                  {
+                      title: 'Pazienti',
+                      href: '/patients',
+                      icon: FolderHeart,
+                  },
+              ]
+            : []),
+        ...(hasModule('doctor_app')
+            ? [
+                  {
+                      title: 'App Dottore',
+                      href: '/doctor',
+                      icon: Stethoscope,
+                  },
+              ]
+            : []),
+        ...(permissions.manage_billing && hasModule('reconciliation')
+            ? [
+                  {
+                      title: 'Fatture & Bilancio',
+                      href: '/fatturaquantum',
+                      icon: FileSpreadsheet,
+                  },
+              ]
+            : []),
+    ];
+
+    // 2. Secondary utility modules rendered as sleek circular frosted icon buttons next to the pill
+    const utilityNavItems: NavItem[] = [
+        {
+            title: 'Laboratorio Protesico & MDR',
+            href: '/lab-orders',
+            icon: FlaskConical,
+        },
+        {
+            title: 'Consensi, Ricette, Autoclave & 730',
+            href: '/compliance',
+            icon: FileSignature,
+        },
+        {
+            title: 'Recall 6 Mesi, Rate & Recensioni',
+            href: '/growth',
+            icon: TrendingUp,
+        },
+        {
+            title: 'Poltrona & Sala ASO',
+            href: '/aso',
+            icon: ClipboardCheck,
+        },
+        ...(permissions.view_voice_calls && hasModule('voice_ai')
+            ? [
+                  {
+                      title: 'Chiamate AI & WhatsApp',
+                      href: '/voice-calls',
+                      icon: Bot,
+                  },
+              ]
+            : []),
+        ...(permissions.manage_inventory && hasModule('inventory')
+            ? [
+                  {
+                      title: 'Magazzino & Ordini',
+                      href: '/inventory',
+                      icon: Package,
+                  },
+              ]
+            : []),
+        ...(permissions.manage_billing && hasModule('reconciliation')
+            ? [
+                  {
+                      title: 'Riconciliazione & Banca',
+                      href: '/reconciliation',
+                      icon: Landmark,
+                  },
+              ]
+            : []),
+        ...(hasModule('partner_news')
+            ? [
+                  {
+                      title: 'Novità & Partner',
+                      href: '/novita',
+                      icon: Megaphone,
+                      badge:
+                          (tenancy.partnerNewsCount ?? 0) > 0
+                              ? tenancy.partnerNewsCount
+                              : undefined,
+                  },
+              ]
+            : []),
+        ...(permissions.manage_settings
+            ? [
+                  {
+                      title: hasModule('chairs')
+                          ? 'Poltrone & Moduli'
+                          : 'Moduli & Risorse',
+                      href: '/clinic-resources',
+                      icon: SlidersHorizontal,
+                  },
+              ]
+            : []),
+        ...(permissions.manage_billing
+            ? [
+                  {
+                      title: 'Piano & Consumi AI',
+                      href: '/billing',
+                      icon: CreditCard,
+                  },
+              ]
+            : []),
+        ...(permissions.view_audit_logs
+            ? [
+                  {
+                      title: 'Audit GDPR',
+                      href: '/audit-logs',
+                      icon: ShieldCheck,
+                  },
+              ]
+            : []),
+        ...(auth.user.is_super_admin
+            ? [
+                  {
+                      title: 'Super-Admin SaaS',
+                      href: '/admin',
+                      icon: Crown,
+                  },
+              ]
+            : []),
+    ];
+
+    const allMobileNavItems: NavItem[] = [
+        ...primaryNavItems,
+        ...utilityNavItems,
+    ];
+
+    const toggleTheme = () => {
+        updateAppearance(resolvedAppearance === 'dark' ? 'light' : 'dark');
+    };
+
+    const handleRefresh = () => {
+        router.reload();
+    };
+
+    const parentBreadcrumb =
+        breadcrumbs.length > 1 ? breadcrumbs[breadcrumbs.length - 2] : null;
 
     return (
         <>
-            <div className="border-b border-sidebar-border/80">
-                <div className="mx-auto flex h-16 items-center px-4 md:max-w-7xl">
-                    {/* Mobile Menu */}
-                    <div className="lg:hidden">
-                        <Sheet>
-                            <SheetTrigger asChild>
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="mr-2 h-[34px] w-[34px]"
+            <header className="sticky top-0 z-30 w-full border-b border-border/35 bg-background/78 px-3 py-2.5 backdrop-blur-2xl md:px-6">
+                <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3">
+                    {/* Left: Mobile Menu + Brand / Clinic Switcher */}
+                    <div className="flex min-w-0 items-center gap-2">
+                        <div className="xl:hidden">
+                            <Sheet>
+                                <SheetTrigger asChild>
+                                    <Button
+                                        variant="outline"
+                                        size="icon"
+                                        className="quantum-circle-btn size-10 rounded-full"
+                                        aria-label="Apri menu"
+                                    >
+                                        <Menu className="size-4" />
+                                    </Button>
+                                </SheetTrigger>
+                                <SheetContent
+                                    side="left"
+                                    className="flex h-full w-72 flex-col justify-between bg-card/95 backdrop-blur-2xl"
                                 >
-                                    <Menu className="h-5 w-5" />
-                                </Button>
-                            </SheetTrigger>
-                            <SheetContent
-                                side="left"
-                                className="flex h-full w-64 flex-col items-stretch justify-between bg-sidebar"
-                            >
-                                <SheetTitle className="sr-only">
-                                    Navigation menu
-                                </SheetTitle>
-                                <SheetHeader className="flex justify-start text-left">
-                                    <AppLogoIcon className="h-6 w-6 fill-current text-black dark:text-white" />
-                                </SheetHeader>
-                                <div className="flex h-full flex-1 flex-col space-y-4 p-4">
-                                    <div className="flex h-full flex-col justify-between text-sm">
-                                        <div className="flex flex-col space-y-4">
-                                            {mainNavItems.map((item) => (
+                                    <SheetTitle className="sr-only">
+                                        Navigazione QuantumClinik
+                                    </SheetTitle>
+                                    <SheetHeader className="flex flex-row items-center gap-2.5 border-b border-border/60 pb-4 text-left">
+                                        <span className="flex size-8 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                                            <AppLogoIcon className="size-4 fill-current" />
+                                        </span>
+                                        <span className="text-base font-semibold tracking-tight">
+                                            QuantumClinik
+                                        </span>
+                                    </SheetHeader>
+                                    <nav className="flex flex-1 flex-col gap-1 overflow-y-auto py-4">
+                                        {allMobileNavItems.map((item) => {
+                                            const active = isCurrentUrl(
+                                                item.href,
+                                            );
+                                            const Icon = item.icon;
+                                            return (
                                                 <Link
                                                     key={item.title}
                                                     href={item.href}
-                                                    className="flex items-center space-x-2 font-medium"
-                                                >
-                                                    {item.icon && (
-                                                        <item.icon className="h-5 w-5" />
+                                                    className={cn(
+                                                        'flex items-center justify-between rounded-full px-4 py-2.5 text-sm font-medium transition',
+                                                        active
+                                                            ? 'bg-primary text-primary-foreground shadow-xs'
+                                                            : 'text-foreground/85 hover:bg-accent',
                                                     )}
-                                                    <span>{item.title}</span>
+                                                >
+                                                    <span className="flex items-center gap-3">
+                                                        {Icon && (
+                                                            <Icon className="size-4 shrink-0" />
+                                                        )}
+                                                        <span>
+                                                            {item.title}
+                                                        </span>
+                                                    </span>
+                                                    {item.badge !==
+                                                        undefined && (
+                                                        <span className="rounded-full bg-background/90 px-2 py-0.5 text-[11px] font-semibold text-foreground">
+                                                            {item.badge}
+                                                        </span>
+                                                    )}
                                                 </Link>
-                                            ))}
-                                        </div>
-
-                                        <div className="flex flex-col space-y-4">
-                                            {rightNavItems.map((item) => (
-                                                <a
-                                                    key={item.title}
-                                                    href={toUrl(item.href)}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="flex items-center space-x-2 font-medium"
-                                                >
-                                                    {item.icon && (
-                                                        <item.icon className="h-5 w-5" />
-                                                    )}
-                                                    <span>{item.title}</span>
-                                                </a>
-                                            ))}
-                                        </div>
-                                    </div>
-                                </div>
-                            </SheetContent>
-                        </Sheet>
-                    </div>
-
-                    <Link
-                        href={dashboard()}
-                        prefetch
-                        className="flex items-center space-x-2"
-                    >
-                        <AppLogo />
-                    </Link>
-
-                    {/* Desktop Navigation */}
-                    <div className="ml-6 hidden h-full items-center space-x-6 lg:flex">
-                        <NavigationMenu className="flex h-full items-stretch">
-                            <NavigationMenuList className="flex h-full items-stretch space-x-2">
-                                {mainNavItems.map((item, index) => (
-                                    <NavigationMenuItem
-                                        key={index}
-                                        className="relative flex h-full items-center"
-                                    >
-                                        <Link
-                                            href={item.href}
-                                            className={cn(
-                                                navigationMenuTriggerStyle(),
-                                                whenCurrentUrl(
-                                                    item.href,
-                                                    activeItemStyles,
-                                                ),
-                                                'h-9 cursor-pointer px-3',
-                                            )}
-                                        >
-                                            {item.icon && (
-                                                <item.icon className="mr-2 h-4 w-4" />
-                                            )}
-                                            {item.title}
-                                        </Link>
-                                        {isCurrentUrl(item.href) && (
-                                            <div className="absolute bottom-0 left-0 h-0.5 w-full translate-y-px bg-black dark:bg-white"></div>
-                                        )}
-                                    </NavigationMenuItem>
-                                ))}
-                            </NavigationMenuList>
-                        </NavigationMenu>
-                    </div>
-
-                    <div className="ml-auto flex items-center space-x-2">
-                        <div className="relative flex items-center space-x-1">
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                className="group h-9 w-9 cursor-pointer"
-                            >
-                                <Search className="!size-5 opacity-80 group-hover:opacity-100" />
-                            </Button>
-                            <div className="ml-1 hidden gap-1 lg:flex">
-                                {rightNavItems.map((item) => (
-                                    <Tooltip key={item.title}>
-                                        <TooltipTrigger>
-                                            <a
-                                                href={toUrl(item.href)}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="group inline-flex h-9 w-9 items-center justify-center rounded-md bg-transparent p-0 text-sm font-medium text-accent-foreground ring-offset-background transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
-                                            >
-                                                <span className="sr-only">
-                                                    {item.title}
-                                                </span>
-                                                {item.icon && (
-                                                    <item.icon className="size-5 opacity-80 group-hover:opacity-100" />
-                                                )}
-                                            </a>
-                                        </TooltipTrigger>
-                                        <TooltipContent>
-                                            <p>{item.title}</p>
-                                        </TooltipContent>
-                                    </Tooltip>
-                                ))}
-                            </div>
+                                            );
+                                        })}
+                                    </nav>
+                                </SheetContent>
+                            </Sheet>
                         </div>
+
+                        {tenancy.currentClinic ? (
+                            <ClinicSwitcher compact />
+                        ) : (
+                            <Link
+                                href={dashboard()}
+                                className="quantum-circle-btn inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-sm font-semibold"
+                            >
+                                <AppLogoIcon className="size-4 fill-current text-primary" />
+                                <span>QuantumClinik</span>
+                            </Link>
+                        )}
+                    </div>
+
+                    {/* Center: Signature Dark Petrol Pill Capsule + Circular Frosted Utility Icons */}
+                    <div className="hidden items-center gap-2.5 xl:flex">
+                        <nav
+                            aria-label="Navigazione principale"
+                            className="quantum-pill-dock flex items-center gap-1 rounded-full p-1.5"
+                        >
+                            {primaryNavItems.map((item) => {
+                                const active = isCurrentUrl(item.href);
+                                return (
+                                    <Link
+                                        key={item.title}
+                                        href={item.href}
+                                        prefetch
+                                        className={cn(
+                                            'inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium whitespace-nowrap transition-all',
+                                            active
+                                                ? 'bg-primary text-primary-foreground shadow-sm'
+                                                : 'text-slate-300 hover:bg-white/10 hover:text-white',
+                                        )}
+                                    >
+                                        {active && (
+                                            <span className="size-1.5 rounded-full bg-current opacity-90" />
+                                        )}
+                                        <span>{item.title}</span>
+                                    </Link>
+                                );
+                            })}
+                        </nav>
+
+                        {/* Circular Icon Row (matching reference icons right of the dark pill) */}
+                        {utilityNavItems.length > 0 && (
+                            <div className="flex items-center gap-1.5">
+                                {utilityNavItems.map((item) => {
+                                    const active = isCurrentUrl(item.href);
+                                    const Icon = item.icon;
+                                    return (
+                                        <Tooltip key={item.title}>
+                                            <TooltipTrigger asChild>
+                                                <Link
+                                                    href={item.href}
+                                                    prefetch
+                                                    aria-label={item.title}
+                                                    className={cn(
+                                                        'relative inline-flex size-10 items-center justify-center rounded-full transition-all',
+                                                        active
+                                                            ? 'bg-primary text-primary-foreground shadow-sm'
+                                                            : 'quantum-circle-btn text-foreground/80 hover:text-foreground',
+                                                    )}
+                                                >
+                                                    {Icon && (
+                                                        <Icon className="size-4" />
+                                                    )}
+                                                    {item.badge !==
+                                                        undefined && (
+                                                        <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground ring-2 ring-background">
+                                                            {item.badge}
+                                                        </span>
+                                                    )}
+                                                </Link>
+                                            </TooltipTrigger>
+                                            <TooltipContent sideOffset={8}>
+                                                <p>{item.title}</p>
+                                            </TooltipContent>
+                                        </Tooltip>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Right: Refresh, Theme Toggle & Circular User Avatar */}
+                    <div className="flex items-center gap-1.5">
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <button
+                                    type="button"
+                                    onClick={handleRefresh}
+                                    aria-label="Aggiorna dati"
+                                    className="quantum-circle-btn hidden size-10 items-center justify-center rounded-full text-foreground/80 hover:text-foreground sm:inline-flex"
+                                >
+                                    <RefreshCw className="size-4" />
+                                </button>
+                            </TooltipTrigger>
+                            <TooltipContent sideOffset={8}>
+                                <p>Aggiorna dati</p>
+                            </TooltipContent>
+                        </Tooltip>
+
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <button
+                                    type="button"
+                                    onClick={toggleTheme}
+                                    aria-label="Cambia tema chiaro o scuro"
+                                    className="quantum-circle-btn inline-flex size-10 items-center justify-center rounded-full text-foreground/80 hover:text-foreground"
+                                >
+                                    {resolvedAppearance === 'dark' ? (
+                                        <Sun className="size-4" />
+                                    ) : (
+                                        <Moon className="size-4" />
+                                    )}
+                                </button>
+                            </TooltipTrigger>
+                            <TooltipContent sideOffset={8}>
+                                <p>
+                                    {resolvedAppearance === 'dark'
+                                        ? 'Passa al tema chiaro'
+                                        : 'Passa al tema scuro'}
+                                </p>
+                            </TooltipContent>
+                        </Tooltip>
+
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                                <Button
-                                    variant="ghost"
-                                    className="size-10 rounded-full p-1"
+                                <button
+                                    type="button"
+                                    aria-label="Profilo utente"
+                                    className="quantum-circle-btn inline-flex size-10 items-center justify-center rounded-full p-0.5 transition"
                                 >
                                     <Avatar className="size-8 overflow-hidden rounded-full">
                                         <AvatarImage
-                                            src={auth.user?.avatar}
-                                            alt={auth.user?.name}
+                                            src={auth.user.avatar}
+                                            alt={auth.user.name}
                                         />
-                                        <AvatarFallback className="rounded-lg bg-neutral-200 text-black dark:bg-neutral-700 dark:text-white">
-                                            {getInitials(auth.user?.name ?? '')}
+                                        <AvatarFallback className="rounded-full bg-primary/15 text-xs font-semibold text-primary">
+                                            {getInitials(auth.user.name)}
                                         </AvatarFallback>
                                     </Avatar>
-                                </Button>
+                                </button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent className="w-56" align="end">
-                                {auth.user && (
-                                    <UserMenuContent user={auth.user} />
-                                )}
+                            <DropdownMenuContent
+                                className="w-60 rounded-2xl"
+                                align="end"
+                                sideOffset={8}
+                            >
+                                <UserMenuContent user={auth.user} />
                             </DropdownMenuContent>
                         </DropdownMenu>
                     </div>
                 </div>
-            </div>
-            {breadcrumbs.length > 1 && (
-                <div className="flex w-full border-b border-sidebar-border/70">
-                    <div className="mx-auto flex h-12 w-full items-center justify-start px-4 text-neutral-500 md:max-w-7xl">
-                        <Breadcrumbs breadcrumbs={breadcrumbs} />
+
+                {/* Secondary pill-navigation strip on compact & medium screens (sm..xl) */}
+                <div className="mx-auto mt-2.5 flex max-w-[1440px] items-center justify-center gap-2 xl:hidden">
+                    <div className="quantum-pill-dock flex max-w-full items-center gap-1 overflow-x-auto rounded-full p-1">
+                        {primaryNavItems.map((item) => {
+                            const active = isCurrentUrl(item.href);
+                            return (
+                                <Link
+                                    key={item.title}
+                                    href={item.href}
+                                    className={cn(
+                                        'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition',
+                                        active
+                                            ? 'bg-primary text-primary-foreground'
+                                            : 'text-slate-300 hover:bg-white/10 hover:text-white',
+                                    )}
+                                >
+                                    {active && (
+                                        <span className="size-1.5 rounded-full bg-current opacity-90" />
+                                    )}
+                                    <span>{item.title}</span>
+                                </Link>
+                            );
+                        })}
                     </div>
+                </div>
+            </header>
+
+            {/* Non-sticky Back-Button + Breadcrumb Trail matching reference sub-header */}
+            {breadcrumbs.length > 1 && (
+                <div className="mx-auto mt-3 flex w-full max-w-[1440px] items-center gap-2.5 px-4 md:px-6">
+                    {parentBreadcrumb && (
+                        <Link
+                            href={toUrl(parentBreadcrumb.href)}
+                            className="quantum-circle-btn inline-flex size-8 items-center justify-center rounded-full text-foreground/80 hover:text-foreground"
+                            aria-label="Torna indietro"
+                        >
+                            <ArrowLeft className="size-3.5" />
+                        </Link>
+                    )}
+                    <Breadcrumbs breadcrumbs={breadcrumbs} />
                 </div>
             )}
         </>

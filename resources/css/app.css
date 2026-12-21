@@ -61,75 +61,77 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* Eye-friendly serene Pearl-Mint Light Mode */
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.87 0 0);
-    --chart-1: oklch(0.646 0.222 41.116);
-    --chart-2: oklch(0.6 0.118 184.704);
-    --chart-3: oklch(0.398 0.07 227.392);
-    --chart-4: oklch(0.828 0.189 84.429);
-    --chart-5: oklch(0.769 0.188 70.08);
-    --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.87 0 0);
+    --background: oklch(0.962 0.012 195);
+    --foreground: oklch(0.2 0.025 210);
+    --card: oklch(0.99 0.005 195 / 64%);
+    --card-foreground: oklch(0.2 0.025 210);
+    --popover: oklch(0.985 0.008 195 / 92%);
+    --popover-foreground: oklch(0.2 0.025 210);
+    --primary: oklch(0.55 0.125 186);
+    --primary-foreground: oklch(0.99 0.004 195);
+    --secondary: oklch(0.93 0.018 192 / 80%);
+    --secondary-foreground: oklch(0.24 0.03 208);
+    --muted: oklch(0.935 0.015 194 / 75%);
+    --muted-foreground: oklch(0.46 0.028 205);
+    --accent: oklch(0.92 0.03 186 / 85%);
+    --accent-foreground: oklch(0.22 0.03 205);
+    --destructive: oklch(0.577 0.22 25);
+    --destructive-foreground: oklch(0.98 0.01 25);
+    --border: oklch(0.84 0.022 196 / 65%);
+    --input: oklch(0.86 0.02 196 / 75%);
+    --ring: oklch(0.6 0.12 186);
+    --chart-1: oklch(0.6 0.13 186);
+    --chart-2: oklch(0.58 0.12 218);
+    --chart-3: oklch(0.66 0.13 162);
+    --chart-4: oklch(0.74 0.14 82);
+    --chart-5: oklch(0.64 0.16 28);
+    --radius: 0.9rem;
+    --sidebar: oklch(0.975 0.012 194 / 74%);
+    --sidebar-foreground: oklch(0.22 0.025 210);
+    --sidebar-primary: oklch(0.55 0.125 186);
+    --sidebar-primary-foreground: oklch(0.99 0.004 195);
+    --sidebar-accent: oklch(0.91 0.035 186 / 80%);
+    --sidebar-accent-foreground: oklch(0.2 0.03 208);
+    --sidebar-border: oklch(0.84 0.022 196 / 55%);
+    --sidebar-ring: oklch(0.6 0.12 186);
 }
 
+/* Eye-friendly serene Deep Petrol-Slate & Eucalyptus Dark Mode */
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.145 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.396 0.141 25.723);
-    --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
-    --chart-1: oklch(0.488 0.243 264.376);
-    --chart-2: oklch(0.696 0.17 162.48);
-    --chart-3: oklch(0.769 0.188 70.08);
-    --chart-4: oklch(0.627 0.265 303.9);
-    --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.985 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
+    --background: oklch(0.165 0.024 212);
+    --foreground: oklch(0.955 0.012 192);
+    --card: oklch(0.21 0.028 208 / 56%);
+    --card-foreground: oklch(0.955 0.012 192);
+    --popover: oklch(0.19 0.028 210 / 92%);
+    --popover-foreground: oklch(0.955 0.012 192);
+    --primary: oklch(0.72 0.125 182);
+    --primary-foreground: oklch(0.14 0.024 210);
+    --secondary: oklch(0.265 0.032 206 / 72%);
+    --secondary-foreground: oklch(0.95 0.012 192);
+    --muted: oklch(0.25 0.028 208 / 68%);
+    --muted-foreground: oklch(0.75 0.026 198);
+    --accent: oklch(0.3 0.045 196 / 68%);
+    --accent-foreground: oklch(0.97 0.01 190);
+    --destructive: oklch(0.46 0.16 25);
+    --destructive-foreground: oklch(0.96 0.02 25);
+    --border: oklch(0.78 0.06 186 / 16%);
+    --input: oklch(0.78 0.05 192 / 18%);
+    --ring: oklch(0.72 0.125 182);
+    --chart-1: oklch(0.72 0.13 182);
+    --chart-2: oklch(0.68 0.12 218);
+    --chart-3: oklch(0.76 0.14 156);
+    --chart-4: oklch(0.78 0.14 78);
+    --chart-5: oklch(0.68 0.16 20);
+    --sidebar: oklch(0.155 0.026 212 / 64%);
+    --sidebar-foreground: oklch(0.94 0.014 192);
+    --sidebar-primary: oklch(0.72 0.125 182);
+    --sidebar-primary-foreground: oklch(0.14 0.024 210);
+    --sidebar-accent: oklch(0.32 0.055 192 / 62%);
+    --sidebar-accent-foreground: oklch(0.98 0.01 188);
+    --sidebar-border: oklch(0.8 0.06 186 / 14%);
+    --sidebar-ring: oklch(0.72 0.125 182);
 }
 
 @layer base {
@@ -140,4 +142,250 @@
     body {
         @apply bg-background text-foreground;
     }
+}
+
+/* ============================================================================
+ * QuantumGlass 3D Spatial Layer — Dental & Odontotecnico Eye-Friendly UI
+ * ============================================================================ */
+.quantum-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: url('/images/quantum-dental-backdrop.jpg');
+    background-size: cover;
+    background-position: right center;
+    background-repeat: no-repeat;
+    transform: scale(1.01);
+}
+
+.quantum-backdrop::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(
+            circle at 18% 18%,
+            rgba(45, 212, 191, 0.14),
+            transparent 46%
+        ),
+        linear-gradient(
+            115deg,
+            rgba(234, 246, 246, 0.78) 0%,
+            rgba(226, 242, 243, 0.56) 52%,
+            rgba(202, 230, 234, 0.28) 100%
+        );
+}
+
+.dark .quantum-backdrop::after {
+    background:
+        radial-gradient(
+            circle at 14% 16%,
+            rgba(45, 212, 191, 0.16),
+            transparent 44%
+        ),
+        radial-gradient(
+            circle at 82% 76%,
+            rgba(56, 189, 248, 0.11),
+            transparent 42%
+        ),
+        linear-gradient(
+            115deg,
+            rgba(7, 17, 22, 0.78) 0%,
+            rgba(10, 24, 30, 0.58) 56%,
+            rgba(8, 20, 26, 0.34) 100%
+        );
+}
+
+/* Translucent Bento Frosted Glass Card (Soft Tonal Pearl-Mint / Petrol-Slate) */
+.quantum-glass-card {
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.72),
+        0 8px 28px -18px rgba(12, 42, 52, 0.12);
+    transition:
+        transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 240ms ease,
+        box-shadow 240ms ease,
+        background-color 240ms ease;
+}
+
+.dark .quantum-glass-card {
+    box-shadow:
+        inset 0 1px 0 rgba(204, 251, 241, 0.12),
+        0 16px 36px -20px rgba(0, 0, 0, 0.55);
+}
+
+/* Signature Dark Petrol-Charcoal Floating Navigation Pill Capsule */
+.quantum-pill-dock {
+    background: linear-gradient(180deg, #16262c 0%, #0f1c21 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 14px 30px -16px rgba(8, 22, 28, 0.42);
+}
+
+.dark .quantum-pill-dock {
+    background: linear-gradient(180deg, #0b161b 0%, #071014 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(204, 251, 241, 0.1),
+        0 18px 36px -18px rgba(0, 0, 0, 0.72);
+}
+
+/* Circular Frosted Utility Icon Button */
+.quantum-circle-btn {
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(160, 198, 200, 0.45);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    transition:
+        transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 200ms ease,
+        border-color 200ms ease,
+        color 200ms ease;
+}
+
+.quantum-circle-btn:hover {
+    background: rgba(255, 255, 255, 0.96);
+    border-color: rgba(20, 184, 166, 0.45);
+    transform: translateY(-1px);
+}
+
+.dark .quantum-circle-btn {
+    background: rgba(24, 42, 49, 0.76);
+    border-color: rgba(148, 210, 204, 0.16);
+    box-shadow: inset 0 1px 0 rgba(204, 251, 241, 0.08);
+}
+
+.dark .quantum-circle-btn:hover {
+    background: rgba(34, 58, 66, 0.92);
+    border-color: rgba(94, 234, 212, 0.35);
+}
+
+/* Signature Deep Petrol-Charcoal Master-Detail Stage */
+.quantum-stage-dark {
+    background: linear-gradient(160deg, #16252b 0%, #0f1b20 55%, #0c161b 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 24px 50px -24px rgba(8, 22, 28, 0.55);
+}
+
+.dark .quantum-stage-dark {
+    background: linear-gradient(160deg, #0d191e 0%, #091216 55%, #070f13 100%);
+    border: 1px solid rgba(148, 210, 204, 0.14);
+}
+
+/* Frosted Slate-Teal Glass Detail Panel inside the Dark Stage */
+.quantum-stage-glass {
+    background: linear-gradient(
+        135deg,
+        rgba(104, 152, 162, 0.46) 0%,
+        rgba(64, 108, 118, 0.42) 55%,
+        rgba(46, 84, 94, 0.52) 100%
+    );
+    backdrop-filter: blur(22px) saturate(135%);
+    -webkit-backdrop-filter: blur(22px) saturate(135%);
+    border: 1px solid rgba(226, 248, 246, 0.22);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        0 18px 36px -18px rgba(0, 0, 0, 0.45);
+}
+
+/* Diagonal Hatched Mint-Teal Timeline Progress Segment */
+.quantum-timeline-hatch {
+    background-image: repeating-linear-gradient(
+        -45deg,
+        oklch(0.58 0.13 184) 0px,
+        oklch(0.58 0.13 184) 5px,
+        oklch(0.74 0.12 182) 5px,
+        oklch(0.74 0.12 182) 9px
+    );
+}
+
+.dark .quantum-timeline-hatch {
+    background-image: repeating-linear-gradient(
+        -45deg,
+        oklch(0.72 0.125 182) 0px,
+        oklch(0.72 0.125 182) 5px,
+        oklch(0.55 0.11 188) 5px,
+        oklch(0.55 0.11 188) 9px
+    );
+}
+
+/* Interactive 3D Elevation Card (for KPIs & Quick-Launch Tiles) */
+.quantum-card-3d {
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+.quantum-card-3d:hover {
+    transform: translateY(-4px);
+    border-color: rgba(45, 212, 191, 0.42);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.65),
+        0 20px 38px -14px rgba(13, 148, 136, 0.24),
+        0 6px 14px -6px rgba(15, 23, 42, 0.14);
+}
+
+.dark .quantum-card-3d:hover {
+    border-color: rgba(94, 234, 212, 0.36);
+    box-shadow:
+        inset 0 1px 0 rgba(204, 251, 241, 0.24),
+        0 24px 48px -16px rgba(0, 0, 0, 0.78),
+        0 0 28px -8px rgba(45, 212, 191, 0.25);
+}
+
+/* Sculpted 3D Icon Medallion that rises & pops out on hover */
+.quantum-icon-3d {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.9rem;
+    box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.45),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.22),
+        0 8px 18px -6px rgba(0, 0, 0, 0.38);
+    transition:
+        transform 340ms cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 340ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.group:hover .quantum-icon-3d,
+.quantum-icon-3d:hover {
+    transform: translateY(-8px) scale(1.14) rotate(-3deg);
+    box-shadow:
+        inset 0 1px 2px rgba(255, 255, 255, 0.62),
+        inset 0 -2px 5px rgba(0, 0, 0, 0.2),
+        0 18px 28px -8px rgba(20, 184, 166, 0.55);
+}
+
+/* Sidebar 3D Pop-Out Icon */
+.quantum-nav-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 0.55rem;
+    flex-shrink: 0;
+    transition:
+        transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1),
+        background-color 240ms ease,
+        box-shadow 260ms ease,
+        color 200ms ease;
+}
+
+.quantum-nav-link:hover .quantum-nav-icon,
+.quantum-nav-link[data-active='true'] .quantum-nav-icon {
+    transform: translateY(-2px) scale(1.12);
+    background: linear-gradient(
+        135deg,
+        rgba(45, 212, 191, 0.28),
+        rgba(56, 189, 248, 0.18)
+    );
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.38),
+        0 8px 16px -6px rgba(20, 184, 166, 0.55);
 }

@@ -37,26 +37,34 @@ export function ClinicSwitcher({ compact = false }: ClinicSwitcherProps) {
     const triggerContent = compact ? (
         <button
             type="button"
-            className="flex items-center gap-2 rounded-lg border border-border bg-card px-2.5 py-1.5 text-left text-xs shadow-xs transition hover:bg-accent"
+            className="quantum-circle-btn flex items-center gap-2.5 rounded-full px-3 py-1.5 text-left text-xs transition"
         >
             {currentClinic.logo_url ? (
                 <img
                     src={currentClinic.logo_url}
                     alt={currentClinic.name}
-                    className="size-4 shrink-0 rounded object-cover"
+                    className="size-6 shrink-0 rounded-full border border-border/60 bg-white object-contain p-0.5"
                 />
             ) : (
                 <span
-                    className="size-2.5 shrink-0 rounded-full"
+                    className="flex size-6 shrink-0 items-center justify-center rounded-full text-white"
                     style={{
                         backgroundColor:
                             currentMembership?.color_hex ?? '#0d9488',
                     }}
-                />
+                >
+                    <Building2 className="size-3.5" />
+                </span>
             )}
-            <span className="max-w-[140px] truncate font-medium">
-                {currentClinic.name}
-            </span>
+            <div className="min-w-0 leading-tight">
+                <span className="block max-w-[150px] truncate text-xs font-semibold text-foreground">
+                    {currentClinic.name}
+                </span>
+                <span className="hidden max-w-[150px] truncate text-[10px] text-muted-foreground sm:block">
+                    {currentMembership?.role_label ??
+                        currentClinic.organization_name}
+                </span>
+            </div>
             {clinics.length > 1 && (
                 <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" />
             )}

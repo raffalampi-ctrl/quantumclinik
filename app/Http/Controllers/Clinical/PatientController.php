@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Clinical;
 
 use App\Domain\Clinical\Models\AnamnesisSubmission;
+use App\Domain\Clinical\Models\ClinicalMediaItem;
 use App\Domain\Clinical\Models\ClinicalNote;
 use App\Domain\Clinical\Models\OdontogramEntry;
 use App\Domain\Clinical\Models\Patient;
@@ -20,9 +21,12 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PatientController extends Controller
 {
@@ -53,6 +57,8 @@ class PatientController extends Controller
             ->map(static fn (Patient $patient): array => [
                 'id' => $patient->id,
                 'full_name' => $patient->full_name,
+                'photo_url' => $patient->photoUrl(),
+                'has_id_document' => $patient->id_document_path !== null && $patient->id_document_path !== '',
                 'birth_date' => $patient->birth_date?->format('Y-m-d'),
                 'fiscal_code' => $patient->fiscal_code,
                 'phone' => $patient->phone,
@@ -107,15 +113,29 @@ class PatientController extends Controller
             'address' => ['nullable', 'string', 'max:255'],
             'preferred_doctor_id' => ['nullable', 'integer'],
             'billing_sdi_pec' => ['nullable', 'string', 'max:255'],
+            'photo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:4096'],
+            'id_document' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,pdf', 'max:6144'],
         ]);
 
         /** @var User $actor */
         $actor = $request->user();
 
+        $photoFile = $request->file('photo');
+        $photoPath = $photoFile instanceof UploadedFile
+            ? $photoFile->store("patients/{$clinic->id}/photos", 'local')
+            : null;
+
+        $documentFile = $request->file('id_document');
+        $idDocumentPath = $documentFile instanceof UploadedFile
+            ? $documentFile->store("patients/{$clinic->id}/documents", 'local')
+            : null;
+
         $patient = Patient::query()->create([
             'clinic_id' => $clinic->id,
             'first_name' => (string) $validated['first_name'],
             'last_name' => (string) $validated['last_name'],
+            'photo_path' => is_string($photoPath) ? $photoPath : null,
+            'id_document_path' => is_string($idDocumentPath) ? $idDocumentPath : null,
             'birth_date' => $validated['birth_date'] ?? null,
             'fiscal_code' => isset($validated['fiscal_code']) ? strtoupper((string) $validated['fiscal_code']) : null,
             'phone' => $validated['phone'] ?? null,
@@ -128,7 +148,11 @@ class PatientController extends Controller
         $auditLogger->record(
             action: 'patient_created',
             auditable: $patient,
-            metadata: ['patient_name' => $patient->full_name],
+            metadata: [
+                'patient_name' => $patient->full_name,
+                'has_photo' => $patient->photo_path !== null,
+                'has_id_document' => $patient->id_document_path !== null,
+            ],
             user: $actor,
             clinicId: $clinic->id,
             request: $request,
@@ -144,6 +168,7 @@ class PatientController extends Controller
         AuditLogger $auditLogger,
     ): Response {
         $clinic = $clinicContext->require();
+        abort_unless($patient->clinic_id === $clinic->id, 404);
 
         /** @var User $actor */
         $actor = $request->user();
@@ -193,6 +218,9 @@ class PatientController extends Controller
                 'first_name' => $patient->first_name,
                 'last_name' => $patient->last_name,
                 'full_name' => $patient->full_name,
+                'photo_url' => $patient->photoUrl(),
+                'id_document_url' => $patient->idDocumentUrl(),
+                'id_document_is_pdf' => $patient->idDocumentIsPdf(),
                 'birth_date' => $patient->birth_date?->format('Y-m-d'),
                 'fiscal_code' => $patient->fiscal_code,
                 'phone' => $patient->phone,
@@ -290,7 +318,141 @@ class PatientController extends Controller
                 'doctor_name' => $a->doctor->name,
                 'status_label' => $a->status->label(),
             ])->values(),
+            'clinicalMediaItems' => ClinicalMediaItem::query()
+                ->where('patient_id', $patient->id)
+                ->latest('taken_at')
+                ->latest('id')
+                ->get()
+                ->map(static fn (ClinicalMediaItem $m): array => [
+                    'id' => $m->id,
+                    'media_type' => $m->media_type,
+                    'pair_label' => $m->pair_label,
+                    'title' => $m->title,
+                    'url' => route('clinical.media.show', ['media' => $m->id]),
+                    'annotations' => $m->annotations ?? [],
+                    'taken_at' => $m->taken_at->format('Y-m-d'),
+                ])
+                ->values(),
             'services' => $services,
         ]);
+    }
+
+    public function updateMedia(
+        Request $request,
+        Patient $patient,
+        ClinicContext $clinicContext,
+        AuditLogger $auditLogger,
+    ): RedirectResponse {
+        $clinic = $clinicContext->require();
+        abort_unless($patient->clinic_id === $clinic->id, 404);
+        /** @var User $actor */
+        $actor = $request->user();
+
+        $request->validate([
+            'photo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:4096'],
+            'id_document' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,pdf', 'max:6144'],
+        ]);
+
+        $updatedFields = [];
+
+        $photoFile = $request->file('photo');
+        if ($photoFile instanceof UploadedFile) {
+            if (is_string($patient->photo_path) && $patient->photo_path !== '') {
+                Storage::disk('local')->delete($patient->photo_path);
+            }
+            $stored = $photoFile->store("patients/{$clinic->id}/photos", 'local');
+            if (is_string($stored)) {
+                $patient->photo_path = $stored;
+                $updatedFields[] = 'photo';
+            }
+        }
+
+        $documentFile = $request->file('id_document');
+        if ($documentFile instanceof UploadedFile) {
+            if (is_string($patient->id_document_path) && $patient->id_document_path !== '') {
+                Storage::disk('local')->delete($patient->id_document_path);
+            }
+            $stored = $documentFile->store("patients/{$clinic->id}/documents", 'local');
+            if (is_string($stored)) {
+                $patient->id_document_path = $stored;
+                $updatedFields[] = 'id_document';
+            }
+        }
+
+        if ($updatedFields !== []) {
+            $patient->save();
+
+            $auditLogger->record(
+                action: 'patient_media_updated',
+                auditable: $patient,
+                metadata: ['fields' => $updatedFields],
+                user: $actor,
+                clinicId: $clinic->id,
+                request: $request,
+            );
+        }
+
+        return back()->with('status', 'Foto e documento del paziente aggiornati.');
+    }
+
+    public function destroyMedia(
+        Request $request,
+        Patient $patient,
+        string $type,
+        ClinicContext $clinicContext,
+        AuditLogger $auditLogger,
+    ): RedirectResponse {
+        $clinic = $clinicContext->require();
+        abort_unless($patient->clinic_id === $clinic->id, 404);
+        /** @var User $actor */
+        $actor = $request->user();
+
+        $column = $type === 'id_document' ? 'id_document_path' : 'photo_path';
+        $currentPath = $patient->{$column};
+
+        if (is_string($currentPath) && $currentPath !== '') {
+            Storage::disk('local')->delete($currentPath);
+            $patient->forceFill([$column => null])->save();
+
+            $auditLogger->record(
+                action: 'patient_media_deleted',
+                auditable: $patient,
+                metadata: ['type' => $type],
+                user: $actor,
+                clinicId: $clinic->id,
+                request: $request,
+            );
+        }
+
+        return back()->with('status', 'File rimosso dalla cartella paziente.');
+    }
+
+    public function showMedia(
+        Request $request,
+        Patient $patient,
+        string $type,
+        ClinicContext $clinicContext,
+        AuditLogger $auditLogger,
+    ): StreamedResponse {
+        $clinic = $clinicContext->require();
+        abort_unless($patient->clinic_id === $clinic->id, 404);
+        /** @var User $actor */
+        $actor = $request->user();
+
+        $path = $type === 'id_document' ? $patient->id_document_path : $patient->photo_path;
+        abort_unless(is_string($path) && $path !== '' && Storage::disk('local')->exists($path), 404);
+
+        if ($type === 'id_document') {
+            $auditLogger->record(
+                action: 'viewed_patient_id_document',
+                auditable: $patient,
+                metadata: ['patient_id' => $patient->id],
+                user: $actor,
+                clinicId: $clinic->id,
+                request: $request,
+            );
+        }
+
+        return Storage::disk('local')->response($path);
     }
 }

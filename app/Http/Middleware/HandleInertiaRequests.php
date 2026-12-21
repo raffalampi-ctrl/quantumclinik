@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Domain\PartnerHub\Models\PartnerCampaign;
 use App\Domain\Tenancy\ClinicContext;
 use App\Domain\Tenancy\Enums\ClinicModule;
 use App\Domain\Tenancy\Models\ClinicMembership;
@@ -98,6 +99,12 @@ class HandleInertiaRequests extends Middleware
                     'color_hex' => $currentMembership->color_hex,
                 ] : null,
                 'clinics' => $clinics,
+                'partnerNewsCount' => ($currentClinic !== null && $currentClinic->hasModule(ClinicModule::PartnerNews))
+                    ? PartnerCampaign::query()
+                        ->active()
+                        ->forFacilityType($currentClinic->facility_type ?: 'dental_clinic')
+                        ->count()
+                    : 0,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

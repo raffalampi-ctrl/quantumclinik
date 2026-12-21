@@ -5,6 +5,7 @@ use App\Domain\Scheduling\Services\SlotEngine;
 use App\Domain\Tenancy\ClinicContext;
 use App\Http\Controllers\Api\V1\VoiceToolController;
 use App\Http\Controllers\Doctor\VoiceCommandController;
+use App\Http\Controllers\Reception\FatturaQuantumController;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -38,6 +39,11 @@ Route::prefix('v1')->group(function (): void {
     Route::post('/voice/webhooks/{provider}', [VoiceToolController::class, 'postCallWebhook'])
         ->middleware('throttle:120,1')
         ->name('api.v1.voice.webhook');
+
+    // RL Quantum Bridge Webhook (FatturaQuantum -> QuantumClinik, firma HMAC-SHA256)
+    Route::post('/integrations/fatturaquantum/webhook/{clinic}', [FatturaQuantumController::class, 'webhook'])
+        ->middleware('throttle:120,1')
+        ->name('api.v1.integrations.fatturaquantum.webhook');
 
     Route::middleware(['auth:sanctum', 'clinic.resolve', 'clinic.active'])->group(function (): void {
         Route::get('/clinic', function (Request $request, ClinicContext $clinicContext) {

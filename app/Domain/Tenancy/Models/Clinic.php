@@ -28,6 +28,13 @@ use Illuminate\Support\Carbon;
  * @property string|null $stripe_connect_account_id
  * @property bool $stripe_connect_enabled
  * @property string $bank_feed_provider
+ * @property bool $fq_enabled
+ * @property string $fq_driver
+ * @property string $fq_web_url
+ * @property string $fq_api_url
+ * @property string|null $fq_api_key
+ * @property string|null $fq_webhook_secret
+ * @property string|null $google_review_url
  * @property string|null $ai_virtual_phone
  * @property string|null $address
  * @property string|null $city
@@ -57,6 +64,13 @@ use Illuminate\Support\Carbon;
     'stripe_connect_account_id',
     'stripe_connect_enabled',
     'bank_feed_provider',
+    'fq_enabled',
+    'fq_driver',
+    'fq_web_url',
+    'fq_api_url',
+    'fq_api_key',
+    'fq_webhook_secret',
+    'google_review_url',
     'ai_virtual_phone',
     'address',
     'city',
@@ -89,6 +103,9 @@ class Clinic extends Model
             'enabled_modules' => 'array',
             'recording_retention_days' => 'integer',
             'stripe_connect_enabled' => 'boolean',
+            'fq_enabled' => 'boolean',
+            'fq_api_key' => 'encrypted',
+            'fq_webhook_secret' => 'encrypted',
             'is_active' => 'boolean',
         ];
     }

@@ -1,7 +1,9 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
 import {
     AlertTriangle,
+    Camera,
     FolderHeart,
+    IdCard,
     Phone,
     Search,
     ShieldCheck,
@@ -34,6 +36,8 @@ import { dashboard } from '@/routes';
 type PatientRow = {
     id: number;
     full_name: string;
+    photo_url: string | null;
+    has_id_document: boolean;
     birth_date: string | null;
     fiscal_code: string | null;
     phone: string | null;
@@ -60,7 +64,18 @@ export default function PatientsIndex({
     const [query, setQuery] = useState(search);
     const [createOpen, setCreateOpen] = useState(false);
 
-    const form = useForm({
+    const form = useForm<{
+        first_name: string;
+        last_name: string;
+        birth_date: string;
+        fiscal_code: string;
+        phone: string;
+        email: string;
+        preferred_doctor_id: string;
+        billing_sdi_pec: string;
+        photo: File | null;
+        id_document: File | null;
+    }>({
         first_name: '',
         last_name: '',
         birth_date: '',
@@ -69,6 +84,8 @@ export default function PatientsIndex({
         email: '',
         preferred_doctor_id: doctors[0] ? String(doctors[0].id) : '',
         billing_sdi_pec: '',
+        photo: null,
+        id_document: null,
     });
 
     const handleSearch = (event: FormEvent) => {
@@ -83,8 +100,10 @@ export default function PatientsIndex({
     const submitPatient = (event: FormEvent) => {
         event.preventDefault();
         form.post('/patients', {
+            forceFormData: true,
             onSuccess: () => {
                 setCreateOpen(false);
+                form.reset();
                 toast.success('Cartella paziente creata');
             },
         });
@@ -247,6 +266,51 @@ export default function PatientsIndex({
                                     </div>
                                 </div>
 
+                                <div className="grid gap-3 rounded-xl border border-border/80 bg-muted/25 p-3 sm:grid-cols-2">
+                                    <div className="grid gap-1.5">
+                                        <Label className="flex items-center gap-1.5 text-xs">
+                                            <Camera className="size-3.5 text-teal-600" />
+                                            Foto Volto Paziente
+                                        </Label>
+                                        <Input
+                                            type="file"
+                                            accept="image/png,image/jpeg,image/webp"
+                                            className="h-9 text-xs"
+                                            onChange={(e) =>
+                                                form.setData(
+                                                    'photo',
+                                                    e.target.files?.[0] ?? null,
+                                                )
+                                            }
+                                        />
+                                        <span className="text-[10px] text-muted-foreground">
+                                            Aiuta il dottore a riconoscere
+                                            subito il paziente.
+                                        </span>
+                                    </div>
+                                    <div className="grid gap-1.5">
+                                        <Label className="flex items-center gap-1.5 text-xs">
+                                            <IdCard className="size-3.5 text-sky-600" />
+                                            Documento di Riconoscimento
+                                        </Label>
+                                        <Input
+                                            type="file"
+                                            accept="image/png,image/jpeg,image/webp,application/pdf"
+                                            className="h-9 text-xs"
+                                            onChange={(e) =>
+                                                form.setData(
+                                                    'id_document',
+                                                    e.target.files?.[0] ?? null,
+                                                )
+                                            }
+                                        />
+                                        <span className="text-[10px] text-muted-foreground">
+                                            CI / Patente (archivio privato
+                                            GDPR).
+                                        </span>
+                                    </div>
+                                </div>
+
                                 <Button
                                     type="submit"
                                     disabled={form.processing}
@@ -294,60 +358,89 @@ export default function PatientsIndex({
                                     key={patient.id}
                                     className="flex flex-col justify-between gap-3 py-3.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center"
                                 >
-                                    <div className="space-y-1">
-                                        <div className="flex flex-wrap items-center gap-2">
-                                            <Link
-                                                href={`/patients/${patient.id}`}
-                                                className="text-base font-semibold hover:text-teal-600 hover:underline"
-                                            >
-                                                {patient.full_name}
-                                            </Link>
-                                            {patient.privacy_accepted && (
-                                                <Badge
-                                                    variant="secondary"
-                                                    className="gap-1 text-[10px]"
+                                    <div className="flex items-start gap-3">
+                                        {patient.photo_url ? (
+                                            <img
+                                                src={patient.photo_url}
+                                                alt={patient.full_name}
+                                                className="size-11 shrink-0 rounded-xl border border-border object-cover shadow-xs"
+                                            />
+                                        ) : (
+                                            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-teal-500/10 text-xs font-bold text-teal-700 dark:text-teal-300">
+                                                {patient.full_name
+                                                    .split(' ')
+                                                    .map((p) => p[0])
+                                                    .slice(0, 2)
+                                                    .join('')
+                                                    .toUpperCase()}
+                                            </div>
+                                        )}
+                                        <div className="space-y-1">
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <Link
+                                                    href={`/patients/${patient.id}`}
+                                                    className="text-base font-semibold hover:text-teal-600 hover:underline"
                                                 >
-                                                    <ShieldCheck className="size-3 text-emerald-600" />
-                                                    Privacy OK
-                                                </Badge>
-                                            )}
-                                            {patient.alerts.map((alert) => (
-                                                <Badge
-                                                    key={alert.id}
-                                                    variant="destructive"
-                                                    className="gap-1 text-[10px]"
-                                                >
-                                                    <AlertTriangle className="size-3" />
-                                                    {alert.label}
-                                                </Badge>
-                                            ))}
-                                        </div>
-                                        <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
-                                            {patient.phone && (
-                                                <span className="inline-flex items-center gap-1">
-                                                    <Phone className="size-3" />
-                                                    {patient.phone}
-                                                </span>
-                                            )}
-                                            {patient.fiscal_code && (
-                                                <span className="font-mono">
-                                                    {patient.fiscal_code}
-                                                </span>
-                                            )}
-                                            {patient.preferred_doctor_name && (
+                                                    {patient.full_name}
+                                                </Link>
+                                                {patient.has_id_document && (
+                                                    <Badge
+                                                        variant="outline"
+                                                        className="gap-1 border-sky-500/40 text-[10px] text-sky-700 dark:text-sky-300"
+                                                    >
+                                                        <IdCard className="size-3" />
+                                                        Documento ID
+                                                    </Badge>
+                                                )}
+                                                {patient.privacy_accepted && (
+                                                    <Badge
+                                                        variant="secondary"
+                                                        className="gap-1 text-[10px]"
+                                                    >
+                                                        <ShieldCheck className="size-3 text-emerald-600" />
+                                                        Privacy OK
+                                                    </Badge>
+                                                )}
+                                                {patient.alerts.map((alert) => (
+                                                    <Badge
+                                                        key={alert.id}
+                                                        variant="destructive"
+                                                        className="gap-1 text-[10px]"
+                                                    >
+                                                        <AlertTriangle className="size-3" />
+                                                        {alert.label}
+                                                    </Badge>
+                                                ))}
+                                            </div>
+                                            <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+                                                {patient.phone && (
+                                                    <span className="inline-flex items-center gap-1">
+                                                        <Phone className="size-3" />
+                                                        {patient.phone}
+                                                    </span>
+                                                )}
+                                                {patient.fiscal_code && (
+                                                    <span className="font-mono">
+                                                        {patient.fiscal_code}
+                                                    </span>
+                                                )}
+                                                {patient.preferred_doctor_name && (
+                                                    <span>
+                                                        Ref:{' '}
+                                                        {
+                                                            patient.preferred_doctor_name
+                                                        }
+                                                    </span>
+                                                )}
                                                 <span>
-                                                    Ref:{' '}
+                                                    {patient.appointments_count}{' '}
+                                                    visite ·{' '}
                                                     {
-                                                        patient.preferred_doctor_name
-                                                    }
+                                                        patient.treatment_plans_count
+                                                    }{' '}
+                                                    piani
                                                 </span>
-                                            )}
-                                            <span>
-                                                {patient.appointments_count}{' '}
-                                                visite ·{' '}
-                                                {patient.treatment_plans_count}{' '}
-                                                piani
-                                            </span>
+                                            </div>
                                         </div>
                                     </div>
 

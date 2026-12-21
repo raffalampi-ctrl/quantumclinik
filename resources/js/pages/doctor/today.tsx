@@ -36,6 +36,7 @@ type DoctorAppointmentItem = {
     id: number;
     patient_id: number;
     patient_name: string;
+    patient_photo_url: string | null;
     patient_phone: string | null;
     medical_alerts?: { id: number; severity: string; label: string }[];
     chair_name: string;
@@ -357,24 +358,44 @@ export default function DoctorToday({
                                         </Badge>
                                     </div>
 
-                                    <div className="mt-1.5 flex items-center justify-between gap-2">
+                                    <div className="mt-2 flex items-center justify-between gap-2">
+                                        <div className="flex items-center gap-2.5">
+                                            {appt.patient_photo_url ? (
+                                                <img
+                                                    src={appt.patient_photo_url}
+                                                    alt={appt.patient_name}
+                                                    className="size-10 shrink-0 rounded-xl border border-border object-cover shadow-xs"
+                                                />
+                                            ) : (
+                                                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-teal-500/15 text-xs font-bold text-teal-700 dark:text-teal-300">
+                                                    {appt.patient_name
+                                                        .split(' ')
+                                                        .map((p) => p[0])
+                                                        .slice(0, 2)
+                                                        .join('')
+                                                        .toUpperCase()}
+                                                </div>
+                                            )}
+                                            <div>
+                                                <Link
+                                                    href={`/patients/${appt.patient_id}`}
+                                                    className="text-base font-semibold hover:text-teal-600 hover:underline"
+                                                >
+                                                    {appt.patient_name}
+                                                </Link>
+                                                <p className="text-xs text-muted-foreground">
+                                                    {appt.service_name} (
+                                                    {appt.duration_minutes} min)
+                                                </p>
+                                            </div>
+                                        </div>
                                         <Link
                                             href={`/patients/${appt.patient_id}`}
-                                            className="text-base font-semibold hover:text-teal-600 hover:underline"
-                                        >
-                                            {appt.patient_name}
-                                        </Link>
-                                        <Link
-                                            href={`/patients/${appt.patient_id}`}
-                                            className="text-xs font-medium text-teal-600 hover:underline"
+                                            className="shrink-0 text-xs font-medium text-teal-600 hover:underline"
                                         >
                                             Cartella →
                                         </Link>
                                     </div>
-                                    <p className="text-xs text-muted-foreground">
-                                        {appt.service_name} (
-                                        {appt.duration_minutes} min)
-                                    </p>
 
                                     <div className="mt-2 flex flex-wrap gap-1.5">
                                         {(appt.medical_alerts ?? []).map(

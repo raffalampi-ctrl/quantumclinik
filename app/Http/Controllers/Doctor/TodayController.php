@@ -45,7 +45,7 @@ class TodayController extends Controller
 
         $appointments = Appointment::query()
             ->with([
-                'patient:id,first_name,last_name,phone',
+                'patient:id,first_name,last_name,phone,photo_path,updated_at',
                 'patient.activeMedicalAlerts:id,patient_id,severity,label',
                 'chair:id,name,color_hex',
                 'service:id,name,duration_minutes,color_hex',
@@ -60,6 +60,7 @@ class TodayController extends Controller
                 'id' => $appointment->id,
                 'patient_id' => $appointment->patient_id,
                 'patient_name' => $appointment->patient->full_name,
+                'patient_photo_url' => $appointment->patient->photoUrl(),
                 'patient_phone' => $appointment->patient->phone,
                 'medical_alerts' => $appointment->patient->activeMedicalAlerts
                     ->map(static fn ($a): array => ['id' => $a->id, 'severity' => $a->severity, 'label' => $a->label])

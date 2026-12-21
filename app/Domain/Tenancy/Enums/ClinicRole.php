@@ -7,6 +7,7 @@ enum ClinicRole: string
     case Owner = 'owner';
     case Admin = 'admin';
     case Reception = 'reception';
+    case Assistant = 'assistant';
     case Doctor = 'doctor';
     case Hygienist = 'hygienist';
 
@@ -16,6 +17,7 @@ enum ClinicRole: string
             self::Owner => 'Titolare',
             self::Admin => 'Direttore / Admin',
             self::Reception => 'Segreteria',
+            self::Assistant => 'Assistente alla Poltrona (ASO)',
             self::Doctor => 'Odontoiatra',
             self::Hygienist => 'Igienista',
         };
@@ -25,7 +27,7 @@ enum ClinicRole: string
     {
         return match ($this) {
             self::Owner, self::Doctor, self::Hygienist => true,
-            self::Admin, self::Reception => false,
+            self::Admin, self::Reception, self::Assistant => false,
         };
     }
 
@@ -33,7 +35,7 @@ enum ClinicRole: string
     {
         return match ($this) {
             self::Owner, self::Admin => true,
-            self::Reception, self::Doctor, self::Hygienist => false,
+            self::Reception, self::Assistant, self::Doctor, self::Hygienist => false,
         };
     }
 
@@ -41,7 +43,7 @@ enum ClinicRole: string
     {
         return match ($this) {
             self::Doctor, self::Hygienist => 'doctor',
-            self::Owner, self::Admin, self::Reception => 'reception',
+            self::Owner, self::Admin, self::Reception, self::Assistant => 'reception',
         };
     }
 
@@ -80,6 +82,17 @@ enum ClinicRole: string
                 ClinicPermission::ManageClinicalRecords->value => false,
                 ClinicPermission::ManageSettings->value => false,
                 ClinicPermission::ViewVoiceCalls->value => true,
+                ClinicPermission::ViewAuditLogs->value => false,
+                ClinicPermission::ManageBilling->value => false,
+                ClinicPermission::ManageInventory->value => true,
+            ],
+            self::Assistant => [
+                ClinicPermission::ViewAllSchedules->value => true,
+                ClinicPermission::ViewAllPatients->value => true,
+                ClinicPermission::ManageAppointments->value => true,
+                ClinicPermission::ManageClinicalRecords->value => false,
+                ClinicPermission::ManageSettings->value => false,
+                ClinicPermission::ViewVoiceCalls->value => false,
                 ClinicPermission::ViewAuditLogs->value => false,
                 ClinicPermission::ManageBilling->value => false,
                 ClinicPermission::ManageInventory->value => true,

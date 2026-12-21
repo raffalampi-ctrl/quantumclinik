@@ -13,9 +13,24 @@ export function AppShell({ children, variant = 'sidebar' }: Props) {
 
     if (variant === 'header') {
         return (
-            <div className="flex min-h-screen w-full flex-col">{children}</div>
+            <div className="relative flex min-h-screen w-full flex-col">
+                <div aria-hidden="true" className="quantum-backdrop" />
+                <div className="relative z-10 flex min-h-screen w-full flex-col">
+                    {children}
+                </div>
+            </div>
         );
     }
 
-    return <SidebarProvider defaultOpen={isOpen}>{children}</SidebarProvider>;
+    return (
+        <div className="relative min-h-svh w-full">
+            <div aria-hidden="true" className="quantum-backdrop" />
+            <SidebarProvider
+                defaultOpen={isOpen}
+                className="relative z-10 bg-transparent"
+            >
+                {children}
+            </SidebarProvider>
+        </div>
+    );
 }

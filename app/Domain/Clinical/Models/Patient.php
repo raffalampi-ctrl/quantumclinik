@@ -21,6 +21,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int $clinic_id
  * @property string $first_name
  * @property string $last_name
+ * @property string|null $photo_path
+ * @property string|null $id_document_path
  * @property CarbonInterface|null $birth_date
  * @property string|null $fiscal_code
  * @property string|null $phone
@@ -55,6 +57,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'clinic_id',
     'first_name',
     'last_name',
+    'photo_path',
+    'id_document_path',
     'birth_date',
     'fiscal_code',
     'phone',
@@ -102,6 +106,38 @@ class Patient extends Model
     public function getFullNameAttribute(): string
     {
         return trim($this->first_name.' '.$this->last_name);
+    }
+
+    public function photoUrl(): ?string
+    {
+        if (! is_string($this->photo_path) || $this->photo_path === '') {
+            return null;
+        }
+
+        return route('clinical.patients.media', [
+            'patient' => $this->id,
+            'type' => 'photo',
+            'v' => $this->updated_at?->getTimestamp() ?? 1,
+        ], false);
+    }
+
+    public function idDocumentUrl(): ?string
+    {
+        if (! is_string($this->id_document_path) || $this->id_document_path === '') {
+            return null;
+        }
+
+        return route('clinical.patients.media', [
+            'patient' => $this->id,
+            'type' => 'id_document',
+            'v' => $this->updated_at?->getTimestamp() ?? 1,
+        ], false);
+    }
+
+    public function idDocumentIsPdf(): bool
+    {
+        return is_string($this->id_document_path)
+            && str_ends_with(strtolower($this->id_document_path), '.pdf');
     }
 
     /**
