@@ -252,14 +252,14 @@ export default function ReceptionInventory({
     return (
         <>
             <Head title="Magazzino & Ordini Fornitori" />
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
+            <div className="flex flex-1 flex-col gap-5 px-2 pt-1 md:px-4">
                 <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                     <div>
-                        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-                            <Package className="size-6 text-teal-600" />
-                            Magazzino Materiali &amp; Ordini Fornitori
+                        <h1 className="flex items-center gap-2.5 text-3xl font-medium tracking-tight md:text-4xl">
+                            <Package className="size-7 text-primary" />
+                            Magazzino &amp; Ordini
                         </h1>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="mt-1 text-xs text-muted-foreground">
                             Controllo giacenze, lotti, scadenze dispositivi
                             medici, scarico rapido e riordino 1-click.
                         </p>
@@ -666,8 +666,8 @@ export default function ReceptionInventory({
                     </Card>
                 </div>
 
-                {/* Main Grid */}
-                <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
+                {/* Main Grid in Dark Petrol Stage */}
+                <div className="quantum-stage-dark grid gap-6 rounded-[28px] p-4 md:p-6 xl:grid-cols-[1fr_380px]">
                     <Card>
                         <CardHeader className="flex flex-col gap-3">
                             <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">

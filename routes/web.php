@@ -20,12 +20,16 @@ use App\Http\Controllers\Reception\AppointmentController;
 use App\Http\Controllers\Reception\AuditLogController;
 use App\Http\Controllers\Reception\BillingController;
 use App\Http\Controllers\Reception\ClinicResourcesController;
+use App\Http\Controllers\Reception\CopilotController;
 use App\Http\Controllers\Reception\DashboardController;
+use App\Http\Controllers\Reception\DataImporterController;
 use App\Http\Controllers\Reception\FatturaQuantumController;
 use App\Http\Controllers\Reception\GrowthController;
 use App\Http\Controllers\Reception\InventoryController;
 use App\Http\Controllers\Reception\LabOrderController;
+use App\Http\Controllers\Reception\MultiOptionQuoteController;
 use App\Http\Controllers\Reception\ReconciliationController;
+use App\Http\Controllers\Reception\SecureChatController;
 use App\Http\Controllers\Reception\TeamMemberController;
 use App\Http\Controllers\Reception\VoiceCallsController;
 use App\Http\Controllers\Reception\WaitlistController;
@@ -84,6 +88,8 @@ Route::prefix('portale')->group(function (): void {
             ->name('patient.portal.installments.pay');
         Route::get('/prescriptions/{prescription}/print', [PatientPortalController::class, 'printPrescription'])
             ->name('patient.portal.prescriptions.print');
+        Route::post('/messages', [PatientPortalController::class, 'sendMessage'])
+            ->name('patient.portal.messages.store');
     });
 });
 
@@ -210,6 +216,24 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
         Route::get('aso', [AsoWorkspaceController::class, 'index'])->name('clinical.aso');
         Route::post('aso/checklists/{appointment}', [AsoWorkspaceController::class, 'updateChecklist'])->name('clinical.aso.checklist');
         Route::post('aso/consume-stock', [AsoWorkspaceController::class, 'consumeStock'])->name('clinical.aso.consume-stock');
+
+        // Preventivatore Multi-Opzione alla Poltrona (Base / Consigliato / Premium)
+        Route::get('quotes', [MultiOptionQuoteController::class, 'index'])->name('reception.quotes');
+        Route::post('quotes', [MultiOptionQuoteController::class, 'store'])->name('reception.quotes.store');
+        Route::post('quotes/{quote}/accept', [MultiOptionQuoteController::class, 'accept'])->name('reception.quotes.accept');
+
+        // Copilota AI Controllo di Gestione per il Titolare
+        Route::get('copilot', CopilotController::class)->name('reception.copilot');
+
+        // Importatore Guidato CSV da Vecchi Gestionali (OrisDent, XDent, AlfaDocs)
+        Route::get('importer', [DataImporterController::class, 'index'])->name('reception.importer');
+        Route::post('importer/run', [DataImporterController::class, 'import'])->name('reception.importer.run');
+        Route::get('importer/sample/{type}', [DataImporterController::class, 'downloadSample'])->name('reception.importer.sample');
+
+        // Chat Interna GDPR Cifrata Studio <-> Laboratorio & Studio <-> Pazienti
+        Route::get('messages', [SecureChatController::class, 'index'])->name('reception.messages');
+        Route::post('messages', [SecureChatController::class, 'store'])->name('reception.messages.store');
+        Route::get('messages/{message}/attachment', [SecureChatController::class, 'attachment'])->name('reception.messages.attachment');
 
         Route::middleware('clinic.permission:manage_inventory')->group(function (): void {
             Route::get('inventory', [InventoryController::class, 'index'])->name('reception.inventory');

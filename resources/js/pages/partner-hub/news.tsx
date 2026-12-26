@@ -192,14 +192,14 @@ export default function PartnerNews({
     return (
         <>
             <Head title="Novità & Partner B2B" />
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
+            <div className="flex flex-1 flex-col gap-5 px-2 pt-1 md:px-4">
                 {/* Header */}
                 <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                     <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                            <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-                                <Megaphone className="size-6 text-teal-600" />
-                                Novità Cliniche &amp; Partner B2B
+                        <div className="flex flex-wrap items-center gap-2.5">
+                            <h1 className="flex items-center gap-2.5 text-3xl font-medium tracking-tight md:text-4xl">
+                                <Megaphone className="size-7 text-primary" />
+                                Novità &amp; Partner B2B
                             </h1>
                             <Badge
                                 variant="outline"

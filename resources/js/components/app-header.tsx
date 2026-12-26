@@ -2,23 +2,28 @@ import { Link, router, usePage } from '@inertiajs/react';
 import {
     ArrowLeft,
     Bot,
+    BrainCircuit,
     CalendarDays,
     ClipboardCheck,
     CreditCard,
     Crown,
+    Database,
     FileSignature,
     FileSpreadsheet,
     FlaskConical,
     FolderHeart,
+    Grip,
     Landmark,
     LayoutGrid,
     Megaphone,
     Menu,
+    MessageSquareLock,
     Moon,
     Package,
     RefreshCw,
     ShieldCheck,
     SlidersHorizontal,
+    Sparkles,
     Stethoscope,
     Sun,
     TrendingUp,
@@ -31,6 +36,9 @@ import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
     DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
@@ -116,6 +124,21 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
     // 2. Secondary utility modules rendered as sleek circular frosted icon buttons next to the pill
     const utilityNavItems: NavItem[] = [
         {
+            title: 'Preventivatore Multi-Opzione',
+            href: '/quotes',
+            icon: Sparkles,
+        },
+        {
+            title: 'Copilota AI Margini',
+            href: '/copilot',
+            icon: BrainCircuit,
+        },
+        {
+            title: 'Chat Cifrata GDPR',
+            href: '/messages',
+            icon: MessageSquareLock,
+        },
+        {
             title: 'Laboratorio Protesico & MDR',
             href: '/lab-orders',
             icon: FlaskConical,
@@ -134,6 +157,11 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
             title: 'Poltrona & Sala ASO',
             href: '/aso',
             icon: ClipboardCheck,
+        },
+        {
+            title: 'Importatore CSV (OrisDent/XDent)',
+            href: '/importer',
+            icon: Database,
         },
         ...(permissions.view_voice_calls && hasModule('voice_ai')
             ? [
@@ -345,10 +373,10 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                             })}
                         </nav>
 
-                        {/* Circular Icon Row (matching reference icons right of the dark pill) */}
+                        {/* Circular Icon Row (6 top quick icons + clean "Tutti i Moduli" launcher popover) */}
                         {utilityNavItems.length > 0 && (
                             <div className="flex items-center gap-1.5">
-                                {utilityNavItems.map((item) => {
+                                {utilityNavItems.slice(0, 6).map((item) => {
                                     const active = isCurrentUrl(item.href);
                                     const Icon = item.icon;
                                     return (
@@ -382,6 +410,73 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                         </Tooltip>
                                     );
                                 })}
+
+                                {utilityNavItems.length > 6 && (
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <button
+                                                type="button"
+                                                aria-label="Tutti i moduli"
+                                                title="Tutti i moduli QuantumClinik"
+                                                className="quantum-circle-btn inline-flex size-10 items-center justify-center rounded-full text-foreground/80 hover:text-foreground"
+                                            >
+                                                <Grip className="size-4" />
+                                            </button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent
+                                            align="end"
+                                            sideOffset={8}
+                                            className="w-64 rounded-2xl p-1.5"
+                                        >
+                                            <DropdownMenuLabel className="text-xs text-muted-foreground">
+                                                Altri Moduli &amp; Strumenti
+                                            </DropdownMenuLabel>
+                                            <DropdownMenuSeparator />
+                                            {utilityNavItems
+                                                .slice(6)
+                                                .map((item) => {
+                                                    const Icon = item.icon;
+                                                    const active = isCurrentUrl(
+                                                        item.href,
+                                                    );
+                                                    return (
+                                                        <DropdownMenuItem
+                                                            key={item.title}
+                                                            asChild
+                                                        >
+                                                            <Link
+                                                                href={item.href}
+                                                                className={cn(
+                                                                    'flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-xs font-medium',
+                                                                    active &&
+                                                                        'bg-primary/15 text-primary',
+                                                                )}
+                                                            >
+                                                                <span className="flex items-center gap-2.5">
+                                                                    {Icon && (
+                                                                        <Icon className="size-4 shrink-0" />
+                                                                    )}
+                                                                    <span>
+                                                                        {
+                                                                            item.title
+                                                                        }
+                                                                    </span>
+                                                                </span>
+                                                                {item.badge !==
+                                                                    undefined && (
+                                                                    <span className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold text-primary-foreground">
+                                                                        {
+                                                                            item.badge
+                                                                        }
+                                                                    </span>
+                                                                )}
+                                                            </Link>
+                                                        </DropdownMenuItem>
+                                                    );
+                                                })}
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                )}
                             </div>
                         )}
                     </div>

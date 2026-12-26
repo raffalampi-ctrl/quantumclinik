@@ -3,9 +3,12 @@ import {
     CheckCircle2,
     CreditCard,
     FileSignature,
+    Lock,
     Pill,
     Printer,
+    Send,
 } from 'lucide-react';
+import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { SignaturePad } from '@/components/signature-pad';
@@ -25,6 +28,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 
 export type PortalConsent = {
     id: number;
@@ -57,10 +61,19 @@ export type PortalInstallmentPlan = {
     }[];
 };
 
+export type PortalSecureMessage = {
+    id: number;
+    sender_type: string;
+    sender_name: string;
+    body: string;
+    created_at: string | null;
+};
+
 type Props = {
     digitalConsents: PortalConsent[];
     prescriptions: PortalPrescription[];
     installmentPlans: PortalInstallmentPlan[];
+    secureMessages?: PortalSecureMessage[];
 };
 
 function formatEur(cents: number): string {
@@ -71,10 +84,33 @@ export function PatientPortalExtras({
     digitalConsents,
     prescriptions,
     installmentPlans,
+    secureMessages = [],
 }: Props) {
     const [signing, setSigning] = useState<PortalConsent | null>(null);
     const [signatureData, setSignatureData] = useState('');
     const [submitting, setSubmitting] = useState(false);
+    const [chatText, setChatText] = useState('');
+    const [sendingChat, setSendingChat] = useState(false);
+
+    const sendChatMessage = (event: FormEvent) => {
+        event.preventDefault();
+        if (!chatText.trim()) {
+            return;
+        }
+        setSendingChat(true);
+        router.post(
+            '/portale/messages',
+            { body: chatText },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setChatText('');
+                    toast.success('Messaggio cifrato inviato allo studio');
+                },
+                onFinish: () => setSendingChat(false),
+            },
+        );
+    };
 
     const submitSignature = () => {
         if (!signing || !signatureData) {
@@ -311,6 +347,74 @@ export function PatientPortalExtras({
                     </CardContent>
                 </Card>
             </div>
+
+            {/* Chat Diretta Cifrata GDPR con lo Studio */}
+            <Card>
+                <CardHeader className="pb-3">
+                    <CardTitle className="flex items-center gap-2 text-base">
+                        <Lock className="size-4 text-primary" />
+                        Chat Cifrata GDPR con il Tuo Studio
+                    </CardTitle>
+                    <CardDescription className="text-xs">
+                        Scrivi in sicurezza allo studio per domande post-visita
+                        o chiarimenti sul piano di cura.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                    <div className="max-h-52 space-y-2 overflow-y-auto rounded-2xl border border-border/60 bg-muted/35 p-3">
+                        {secureMessages.length === 0 ? (
+                            <p className="py-4 text-center text-xs text-muted-foreground">
+                                Nessun messaggio ancora. Scrivi qui sotto per
+                                contattare lo studio.
+                            </p>
+                        ) : (
+                            secureMessages.map((m) => (
+                                <div
+                                    key={m.id}
+                                    className={`flex flex-col ${
+                                        m.sender_type === 'patient'
+                                            ? 'items-end'
+                                            : 'items-start'
+                                    }`}
+                                >
+                                    <div
+                                        className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-xs ${
+                                            m.sender_type === 'patient'
+                                                ? 'bg-primary text-primary-foreground'
+                                                : 'border border-border bg-card text-foreground'
+                                        }`}
+                                    >
+                                        <p className="text-[10px] font-semibold opacity-75">
+                                            {m.sender_name} · {m.created_at}
+                                        </p>
+                                        <p className="mt-0.5">{m.body}</p>
+                                    </div>
+                                </div>
+                            ))
+                        )}
+                    </div>
+                    <form
+                        onSubmit={sendChatMessage}
+                        className="flex items-center gap-2"
+                    >
+                        <Input
+                            value={chatText}
+                            onChange={(e) => setChatText(e.target.value)}
+                            placeholder="Scrivi un messaggio allo studio..."
+                            className="h-9 flex-1 text-xs"
+                        />
+                        <Button
+                            type="submit"
+                            size="sm"
+                            disabled={sendingChat}
+                            className="h-9 gap-1.5 px-4"
+                        >
+                            <Send className="size-3.5" />
+                            Invia
+                        </Button>
+                    </form>
+                </CardContent>
+            </Card>
 
             <Dialog
                 open={signing !== null}

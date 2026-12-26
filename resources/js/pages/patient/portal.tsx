@@ -28,6 +28,7 @@ import {
     type PortalConsent,
     type PortalInstallmentPlan,
     type PortalPrescription,
+    type PortalSecureMessage,
 } from '@/components/patient-portal-extras';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -149,6 +150,7 @@ type PortalProps = {
     digitalConsents?: PortalConsent[];
     prescriptions?: PortalPrescription[];
     installmentPlans?: PortalInstallmentPlan[];
+    secureMessages?: PortalSecureMessage[];
     checkInUrl: string;
 };
 
@@ -191,6 +193,7 @@ export default function PatientPortal({
     digitalConsents = [],
     prescriptions = [],
     installmentPlans = [],
+    secureMessages = [],
     checkInUrl,
 }: PortalProps) {
     const [payOpen, setPayOpen] = useState(false);
@@ -1626,6 +1629,7 @@ export default function PatientPortal({
                         digitalConsents={digitalConsents}
                         prescriptions={prescriptions}
                         installmentPlans={installmentPlans}
+                        secureMessages={secureMessages}
                     />
                 </main>
             </div>

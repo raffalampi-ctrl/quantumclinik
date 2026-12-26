@@ -307,10 +307,10 @@ export default function ReceptionAgenda({
     return (
         <>
             <Head title={`Agenda · ${selectedDateLabel}`} />
-            <div className="flex flex-1 flex-col gap-5 p-4 md:p-6">
+            <div className="flex flex-1 flex-col gap-5 px-2 pt-1 md:px-4">
                 <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                     <div>
-                        <h1 className="text-2xl font-semibold tracking-tight capitalize">
+                        <h1 className="text-3xl font-medium tracking-tight capitalize md:text-4xl">
                             {selectedDateLabel}
                         </h1>
                         <p className="text-sm text-muted-foreground">
@@ -737,7 +737,7 @@ export default function ReceptionAgenda({
                     </div>
                 </div>
 
-                <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
+                <div className="quantum-stage-dark grid gap-6 rounded-[28px] p-4 md:p-6 xl:grid-cols-[1fr_320px]">
                     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                         {columns.map((column) => (
                             <Card key={column.id} className="flex flex-col">

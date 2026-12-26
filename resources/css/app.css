@@ -276,6 +276,12 @@
     border: 1px solid rgba(148, 210, 204, 0.14);
 }
 
+/* Ensure nested light-mode cards inside a dark stage stay razor-sharp */
+:root:not(.dark) .quantum-stage-dark [data-slot='card'] {
+    background-color: rgba(250, 253, 253, 0.96);
+    border-color: rgba(255, 255, 255, 0.22);
+}
+
 /* Frosted Slate-Teal Glass Detail Panel inside the Dark Stage */
 .quantum-stage-glass {
     background: linear-gradient(

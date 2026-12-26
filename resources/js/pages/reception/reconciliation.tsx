@@ -184,15 +184,14 @@ export default function ReceptionReconciliation({
     return (
         <>
             <Head title="Riconciliazione Bancaria & Stripe Connect" />
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
+            <div className="flex flex-1 flex-col gap-5 px-2 pt-1 md:px-4">
                 <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
                     <div>
-                        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-                            <Landmark className="size-6 text-teal-600" />
-                            Riconciliazione Bancaria (POS, Bonifici &amp; Stripe
-                            Connect)
+                        <h1 className="flex items-center gap-2.5 text-3xl font-medium tracking-tight md:text-4xl">
+                            <Landmark className="size-7 text-primary" />
+                            Riconciliazione &amp; Banca
                         </h1>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="mt-1 text-xs text-muted-foreground">
                             Abbina estratti conto ai pagamenti dei pazienti
                             (1-a-1 e Lotti POS giornalieri) con tracciabilità
                             detrazione 730 / STS.
@@ -425,8 +424,8 @@ export default function ReceptionReconciliation({
                     </Card>
                 </div>
 
-                {/* Reconciliation Board */}
-                <div className="grid gap-6 xl:grid-cols-2">
+                {/* Reconciliation Board in Dark Petrol Stage */}
+                <div className="quantum-stage-dark grid gap-6 rounded-[28px] p-4 md:p-6 xl:grid-cols-2">
                     <Card>
                         <CardHeader className="pb-3">
                             <CardTitle className="text-base">

@@ -11,6 +11,7 @@ use App\Domain\Clinical\Models\TreatmentPlanItem;
 use App\Domain\Finance\Services\ClinicStripeConnectService;
 use App\Domain\Growth\Models\Installment;
 use App\Domain\Growth\Models\InstallmentPlan;
+use App\Domain\Messaging\Models\SecureMessage;
 use App\Domain\Messaging\Services\PatientMessagingService;
 use App\Domain\Scheduling\Data\AvailableSlot;
 use App\Domain\Scheduling\Enums\AppointmentSource;
@@ -218,6 +219,22 @@ class PatientPortalController extends Controller
             ])
             ->values();
 
+        $secureMessages = SecureMessage::query()
+            ->where('clinic_id', $clinic->id)
+            ->where('thread_type', 'patient')
+            ->where('patient_id', $patient->id)
+            ->orderBy('created_at')
+            ->limit(30)
+            ->get()
+            ->map(static fn (SecureMessage $m): array => [
+                'id' => $m->id,
+                'sender_type' => $m->sender_type,
+                'sender_name' => $m->sender_name,
+                'body' => $m->body,
+                'created_at' => $m->created_at?->format('d/m H:i'),
+            ])
+            ->values();
+
         return Inertia::render('patient/portal', [
             'clinic' => [
                 'name' => $clinic->name,
@@ -250,6 +267,7 @@ class PatientPortalController extends Controller
             'digitalConsents' => $digitalConsents,
             'prescriptions' => $prescriptions,
             'installmentPlans' => $installmentPlans,
+            'secureMessages' => $secureMessages,
             'checkInUrl' => $checkInUrl,
         ]);
     }
@@ -674,5 +692,27 @@ class PatientPortalController extends Controller
             200,
             ['Content-Type' => 'text/html; charset=UTF-8'],
         );
+    }
+
+    public function sendMessage(Request $request): RedirectResponse
+    {
+        /** @var Patient $patient */
+        $patient = $request->attributes->get('portal_patient');
+        $clinic = $patient->clinic;
+
+        $validated = $request->validate([
+            'body' => ['required', 'string', 'max:1500'],
+        ]);
+
+        SecureMessage::query()->create([
+            'clinic_id' => $clinic->id,
+            'thread_type' => 'patient',
+            'patient_id' => $patient->id,
+            'sender_type' => 'patient',
+            'sender_name' => $patient->full_name,
+            'body' => (string) $validated['body'],
+        ]);
+
+        return back()->with('status', 'Messaggio cifrato inviato allo studio.');
     }
 }

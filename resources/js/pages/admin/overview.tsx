@@ -331,14 +331,14 @@ export default function SuperAdminOverview({
     return (
         <>
             <Head title="Super-Admin QuantumClinik" />
-            <div className="flex flex-1 flex-col gap-6 p-4 md:p-6">
+            <div className="flex flex-1 flex-col gap-5 px-2 pt-1 md:px-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-                            <ShieldCheck className="size-6 text-teal-600" />
-                            Pannello Super-Admin SaaS
+                        <h1 className="flex items-center gap-2.5 text-3xl font-medium tracking-tight md:text-4xl">
+                            <ShieldCheck className="size-7 text-primary" />
+                            Super-Admin SaaS
                         </h1>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="mt-1 text-xs text-muted-foreground">
                             Gestione globale studi, istituti odontotecnici,
                             moduli attivi e incassi pubblicità su IBAN/Stripe
                             piattaforma ({period}).
